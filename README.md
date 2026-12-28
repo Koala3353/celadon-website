@@ -17,21 +17,21 @@ Google Sheet  ──npm run sync:content──▶  content/*.csv  ──next bui
                                                                           │
                                                         GitHub Actions ───┘
                                                                           ▼
-                                                                  GitHub Pages
+                                                                   Cloudflare
 ```
 
 Every page is prerendered to static HTML at build time — which is what makes a
-GitHub Pages deploy possible at all, since Pages serves files and nothing else.
+files-only deploy possible at all.
 
 ### Two builds
 
 | Build | Command | Goes to | Who can open it |
 | --- | --- | --- | --- |
-| Public site | `npm run build` | `out/` → GitHub Pages | Everyone |
-| Members' portal (`/internal`) | `npm run build:portal` | `worker/portal/` → Cloudflare Worker | Signed-in members |
+| Public site | `npm run build` | `out/` → Cloudflare (`celadon-site`) | Everyone |
+| Members' portal (`/internal`) | `npm run build:portal` | `worker/portal/` → Cloudflare (`celadon-internal-gate`) | Signed-in members |
 
-GitHub Pages has no way to check who is asking, so the portal is never part of
-the public build: `scripts/build-site.mjs` leaves it out, and fails if a
+The public site is plain files with no way to check who is asking, so the portal
+is never part of that build: `scripts/build-site.mjs` leaves it out, and fails if a
 member's email address turns up in `out/`. The Worker in `worker/` checks the
 Google sign-in against the member list, then serves the portal's files itself.
 It also guards the PM Toolkit. Use `SiteLink` for links, which does a full page
@@ -59,10 +59,10 @@ deleted and recreated, in which case update it there.
 3. Publish:
 
    ```bash
-   gh workflow run deploy-pages.yml
+   gh workflow run deploy.yml
    ```
 
-   It also runs on every push to `main`, and daily at 20:17 UTC (4:17am PHT).
+   It also runs on every push to `main`, and every three hours.
 
 To pull Sheet edits into the repo locally:
 
@@ -188,14 +188,25 @@ Rules the motion follows:
 
 ## Deployment
 
-[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)
-builds and publishes to Pages. It needs **no secrets**. One optional repository
+The source lives here on GitHub; Cloudflare hosts the result. Three Workers
+answer for the domain:
+
+| Worker | Address | Config |
+| --- | --- | --- |
+| `celadon-site` | `ateneoceladon.com`, through the link shortener | `worker/site.wrangler.jsonc` |
+| `celadon-internal-gate` | `/internal`, `pm.` and `www.` | `worker/wrangler.jsonc` |
+| `celadon-pm-toolkit` | none, only through the gate | repo `celadon-pm-toolkit` |
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publishes the
+first two. It needs one repository **secret**, `CLOUDFLARE_API_TOKEN`: create it
+in Cloudflare under **My Profile → API Tokens** with the *Edit Cloudflare
+Workers* template, limited to this account and `ateneoceladon.com`. Without it
+the workflow builds, warns, and publishes nothing. One optional repository
 *variable*, `CONTENT_SHEET_ID`, turns on the Sheet refresh (see above).
 
-The portal is separate. The workflow's `portal` job publishes it only if the
-repository has a `CLOUDFLARE_API_TOKEN` secret; otherwise, after changing
-anything under `/internal`, publish it yourself:
+To publish from your own machine (after `npx wrangler login` in `worker/`):
 
 ```bash
+npm run deploy:site
 npm run deploy:portal
 ```
