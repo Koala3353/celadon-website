@@ -1,10 +1,10 @@
-import { SiteLink as Link } from "@/components/site-link";
+import { Button } from "@/components/site/button";
 import { RiseWords } from "@/components/site/words";
 
 export default function NotFound() {
   return (
     <div className="site">
-      <section className="plain-head missing navy wrap">
+      <section className="page-head missing field wrap">
         <div>
           <p className="label">Error 404</p>
           <h1 data-in>
@@ -15,9 +15,7 @@ export default function NotFound() {
           The link may be out of date, or the page may have moved. Everything Celadon publishes is
           reachable from the main navigation.
         </p>
-        <Link className="button" href="/">
-          Back to home
-        </Link>
+        <Button href="/">Back to home</Button>
       </section>
     </div>
   );

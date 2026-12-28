@@ -77,7 +77,7 @@ export function ProjectTile({
   const [main, ...more] = project.photos;
 
   return (
-    <article className={`tile ${className}`} style={style} data-in>
+    <article className={`tile card ${className}`} style={style} data-in>
       <div className="tile-photo" ref={cover}>
         {main ? (
           <Photo photo={main} alt={project.alt} sizes={sizes} />

@@ -163,11 +163,13 @@ mascots in `public/ayi/` come from the org's asset Drive.
 
 The public pages' styles and motion are in `src/app/site.css`. Three kinds:
 
-- **On load** — titles rise into place, the Ayis pop up. CSS only.
+- **On load** — titles rise into place, the opening's photos are dealt out
+  around Ayi, the Ayis pop up. CSS only.
 - **Once, on entering the screen** — `data-in` elements get `.is-in` from
   `components/site/motion-root.tsx`.
-- **Tied to scrolling** — the opening photo, the stacked projects, the words
-  that ink in. These are CSS scroll timelines, so they run off the main thread.
+- **Tied to scrolling** — the opening's photos drifting apart, the department
+  cards stacking, the CelaZine covers fanning out, the words that ink in. These
+  are CSS scroll timelines.
 
 Moving between pages, and a project's photo growing into its dialog, use view
 transitions. [anime.js v4](https://animejs.com) drives the stat counters and the
@@ -177,7 +179,8 @@ Rules the motion follows:
 
 - The page is complete without it. No JavaScript, no scroll-timeline support or
   `prefers-reduced-motion: reduce` all show the finished layout.
-- Only `transform`, `opacity` and `clip-path` animate; nothing triggers layout.
+- Stick to `transform` and `opacity`. Two exceptions: words change `color`, and
+  the featured projects on Home change width when hovered or focused.
 - Custom `cubic-bezier(0.23, 1, 0.32, 1)` easing, except scroll-tied effects,
   which are linear so they follow the scroll exactly.
 - Hover effects are gated behind `@media (hover: hover)` so a tap on touch

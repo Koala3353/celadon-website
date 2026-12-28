@@ -30,7 +30,7 @@ export function MonthBar({ months }: { months: { id: string; label: string }[] }
   }, [current]);
 
   return (
-    <nav className="months wrap" aria-label="Months" ref={bar}>
+    <nav className="months" aria-label="Months" ref={bar}>
       {months.map(({ id, label }) => (
         <a key={id} href={`#${id}`} aria-current={id === current ? "true" : undefined}>
           {label}

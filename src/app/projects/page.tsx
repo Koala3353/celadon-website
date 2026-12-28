@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { MonthBar } from "@/components/site/month-bar";
 import { ProjectTile } from "@/components/site/project-tile";
 import { RiseWords } from "@/components/site/words";
@@ -33,7 +34,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="site">
-      <section className="projects-head navy wrap">
+      <section className="page-head field wrap">
         <p className="label">Our work</p>
         <h1 data-in>
           <RiseWords text={copy("projects_heading")} />
@@ -56,11 +57,12 @@ export default function ProjectsPage() {
                 {year && <small>{year}</small>}
               </h2>
               <div className={`month-tiles month-${Math.min(items.length, 3)}`}>
-                {items.map((project) => (
+                {items.map((project, i) => (
                   <ProjectTile
                     key={project.slug}
                     project={toTile(project)}
-                    sizes="(min-width: 940px) 45vw, 92vw"
+                    sizes="(min-width: 940px) 700px, 92vw"
+                    style={{ "--i": i } as CSSProperties}
                   />
                 ))}
               </div>

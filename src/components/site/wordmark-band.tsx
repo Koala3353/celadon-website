@@ -1,16 +1,13 @@
 import { Photo } from "@/components/site/photo";
 import { photo } from "@/lib/photos";
 
-/**
- * The brandbook's wordmark marquee. It moves with the reader's own scrolling
- * rather than on a timer, so there is never anything to pause.
- */
+/** The brandbook's wordmark marquee: two identical halves, so it loops cleanly. */
 export function WordmarkBand() {
   const mark = photo("/brand/celadon-wordmark-white.png");
   return (
-    <div className="band" aria-hidden>
+    <div className="band field" aria-hidden>
       <div>
-        {Array.from({ length: 18 }, (_, i) => (
+        {Array.from({ length: 20 }, (_, i) => (
           <Photo key={i} photo={mark} alt="" sizes="180px" />
         ))}
       </div>

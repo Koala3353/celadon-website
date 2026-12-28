@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
+import { Button } from "@/components/site/button";
 import { ProjectTile } from "@/components/site/project-tile";
 import { Photo } from "@/components/site/photo";
 import { Stats } from "@/components/site/stats";
 import { WordmarkBand } from "@/components/site/wordmark-band";
 import { RiseWords, Words } from "@/components/site/words";
-import { SiteLink as Link } from "@/components/site-link";
 import { copy, getPublishedProjects } from "@/lib/content";
 import { photo } from "@/lib/photos";
 import { toTile } from "@/lib/tiles";
@@ -12,6 +13,14 @@ import { toTile } from "@/lib/tiles";
 // Hand-picked for the home page teaser rather than "whatever's newest" —
 // swap slugs here to feature different projects.
 const FEATURED_SLUGS = ["rose-sale", "binondo-amazing-race", "chinese-new-year"];
+
+const HERO_PRINTS = [
+  "/covers/chinese-new-year.jpg",
+  "/departments/hr-general-assembly.jpg",
+  "/about/celadon-team.jpg",
+  "/covers/binondo-amazing-race.jpg",
+  "/covers/mandopop-music-festival.jpg",
+];
 
 const CELAZINE_COVERS = [
   { src: "/celazine/vol-1-unabridged.jpg", alt: "CelaZine Vol. 1 — Unabridged" },
@@ -36,125 +45,111 @@ export default function Home() {
 
   return (
     <div className="site">
-      {/* The photo starts beside the text and grows to fill the screen as you
-          scroll; the headline slides apart above it. */}
-      <section className="hero navy">
-        <div className="hero-stage">
-          <div className="hero-backdrop">
-            <Photo
-              photo={photo("/hero-collage.jpg")}
-              alt=""
-              sizes="(min-width: 760px) 480px, 130px"
-              loading="eager"
-            />
-          </div>
-          <h1 className="hero-title">
-            {copy("hero_line_1")
-              .split(" ")
-              .map((word, i) => (
-                <span key={i}>{i > 0 ? ` ${word}` : word}</span>
-              ))}
-          </h1>
+      <section className="hero field">
+        <div className="hero-backdrop">
+          <Photo
+            photo={photo("/hero-collage.jpg")}
+            alt=""
+            sizes="(min-width: 760px) 960px, 240px"
+            loading="eager"
+          />
+        </div>
+        <div className="wrap hero-grid">
           <div className="hero-text">
             <p className="label">Est. {copy("est_year")} · Loyola Heights</p>
+            <h1>
+              <RiseWords text={copy("hero_line_1")} />
+            </h1>
             <p className="hero-tagline">{copy("org_tagline")}</p>
-            <Link className="button" href="/about">
-              About us
-            </Link>
+            <Button href="/about">About us</Button>
           </div>
-          <div className="hero-photo">
+          {/* Ayi in front of a handful of the org's own photos, dealt out like
+              prints. They drift apart on scroll and lean with the pointer. */}
+          <div className="hero-art" data-pointer>
+            {HERO_PRINTS.map((src, i) => (
+              <div className="print" key={src} style={{ "--i": i } as CSSProperties}>
+                <Photo
+                  photo={photo(src)}
+                  alt=""
+                  sizes="(min-width: 760px) 300px, 45vw"
+                  loading="eager"
+                />
+              </div>
+            ))}
             <Photo
-              photo={photo("/departments/hr-general-assembly.jpg")}
-              alt="General Assembly"
-              sizes="max(100vw, 165vh)"
+              className="hero-ayi"
+              photo={photo("/ayi/ayi.png")}
+              alt="Ayi, Celadon's panda mascot"
+              sizes="(min-width: 760px) 400px, 55vw"
               priority
             />
           </div>
-          <Photo
-            className="hero-ayi"
-            photo={photo("/ayi/ayi.png")}
-            alt="Ayi, Celadon's panda mascot"
-            sizes="(min-width: 760px) 22vw, 34vw"
-            priority
-          />
         </div>
       </section>
 
       <WordmarkBand />
 
-      <section className="who">
-        <div className="who-text">
-          <div>
-            <p className="label" data-in>
-              About Us
+      <section className="wrap section">
+        <div className="who">
+          <div className="who-text card tint" data-in>
+            <p className="label">About Us</p>
+            <h2>{copy("about_heading")}</h2>
+            <p className="statement">
+              <Words text={copy("about_body_short")} />
             </p>
-            <h2 data-in>
-              <RiseWords text={copy("about_heading")} />
-            </h2>
+            <Button href="/about">More about Celadon</Button>
           </div>
-          <p className="statement">
-            <Words text={copy("about_body_short")} />
-          </p>
-          <Link className="button" href="/about">
-            More about Celadon
-          </Link>
+          <div className="who-photo card drift" data-in style={{ "--i": 1 } as CSSProperties}>
+            <Photo
+              photo={photo("/about/celadon-banner.jpg")}
+              alt="The Ateneo Celadon banner at an event"
+              sizes="(min-width: 760px) 520px, 92vw"
+            />
+          </div>
         </div>
-        <div className="who-photo drift">
-          <Photo
-            photo={photo("/about/celadon-banner.jpg")}
-            alt="The Ateneo Celadon banner at an event"
-            sizes="(min-width: 760px) 42vw, 100vw"
-          />
-        </div>
+        <Stats />
       </section>
 
-      <Stats />
-
-      <section className="wrap section">
+      <section className="wrap section flush">
         <div className="section-head">
           <h2 data-in>
             <RiseWords text={copy("projects_heading")} />
           </h2>
-          <Link className="button" href="/projects">
-            All projects
-          </Link>
+          <Button href="/projects">All projects</Button>
         </div>
-        <div className="stack">
+        <div className="panels">
           {featured.map((project, i) => (
             <ProjectTile
               key={project.slug}
               project={toTile(project)}
-              sizes="(min-width: 1000px) 60vw, 92vw"
-              style={{ "--i": i } as React.CSSProperties}
+              sizes="(min-width: 1000px) 800px, 92vw"
+              style={{ "--i": i } as CSSProperties}
             />
           ))}
         </div>
       </section>
 
-      <section className="zine wrap section">
-        <div className="zine-text">
-          <h2 data-in>
-            <RiseWords text={copy("celazine_heading")} />
-          </h2>
-          <p>{copy("celazine_body")}</p>
-          <a
-            className="button"
-            href={copy("celazine_url")}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read CelaZine
-          </a>
-        </div>
-        <div className="zine-covers">
-          {CELAZINE_COVERS.map((cover) => (
-            <Photo
-              key={cover.src}
-              photo={photo(cover.src)}
-              alt={cover.alt}
-              sizes="(min-width: 760px) 26vw, 46vw"
-            />
-          ))}
+      <section className="wrap section flush">
+        <div className="zine card field">
+          <div className="zine-text">
+            <h2 data-in>
+              <RiseWords text={copy("celazine_heading")} />
+            </h2>
+            <p>{copy("celazine_body")}</p>
+            <Button href={copy("celazine_url")} external>
+              Read CelaZine
+            </Button>
+          </div>
+          <div className="zine-covers">
+            {CELAZINE_COVERS.map((cover) => (
+              <Photo
+                key={cover.src}
+                photo={photo(cover.src)}
+                alt={cover.alt}
+                sizes="(min-width: 760px) 280px, 40vw"
+              />
+            ))}
+          </div>
         </div>
       </section>
     </div>

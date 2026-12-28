@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { Photo } from "@/components/site/photo";
 import { RiseWords } from "@/components/site/words";
 import { ayiFor } from "@/lib/ayi";
@@ -18,16 +18,12 @@ export default function DepartmentsPage() {
 
   return (
     <div className="site">
-      <section className="dept-head navy wrap">
-        <div className="dept-intro">
-          <div>
-            <p className="label">The organization</p>
-            <h1 data-in>
-              <RiseWords text={copy("departments_heading")} />
-            </h1>
-          </div>
-          <p className="intro">{copy("departments_body")}</p>
-        </div>
+      <section className="page-head dept-head field wrap">
+        <p className="label">The organization</p>
+        <h1 data-in>
+          <RiseWords text={copy("departments_heading")} />
+        </h1>
+        <p className="intro">{copy("departments_body")}</p>
         <nav className="lineup" aria-label="Departments">
           {departments.map((d, i) => {
             const ayi = ayiFor(d.slug);
@@ -43,41 +39,51 @@ export default function DepartmentsPage() {
         </nav>
       </section>
 
-      {departments.map((d) => {
-        const ayi = ayiFor(d.slug);
-        return (
-          <section className="dept wrap" id={d.slug} key={d.slug}>
-            <div className="dept-text">
-              <h2 data-in>
-                <RiseWords text={d.name} />
-              </h2>
-              <p>{d.overview}</p>
-              {ayi && (
-                <Photo
-                  className="dept-ayi"
-                  photo={photo(ayi)}
-                  alt={`Ayi in ${d.name} colours`}
-                  sizes="180px"
-                  data-in=""
-                />
-              )}
-            </div>
-            <div className={`gallery gallery-${d.photos.length}`}>
-              {d.photos.map((src, i) => (
-                <div className="gallery-photo drift" key={src} data-in>
-                  <Photo
-                    photo={photo(src)}
-                    alt={`${d.name} department — photo ${i + 1} of ${d.photos.length}`}
-                    sizes={
-                      i === 0 ? "(min-width: 760px) 62vw, 92vw" : "(min-width: 760px) 32vw, 46vw"
-                    }
-                  />
+      <div className="depts wrap section" style={{ "--n": departments.length } as CSSProperties}>
+        {departments.map((d, i) => {
+          const ayi = ayiFor(d.slug);
+          return (
+            <Fragment key={d.slug}>
+              {/* Jump target: the card itself is sticky, so linking to it
+                  would do nothing once it's pinned. */}
+              <span className="dept-anchor" id={d.slug} />
+              <section
+                className={`dept card ${i % 2 ? "field" : "tint"}`}
+                aria-label={d.name}
+                style={{ "--i": i } as CSSProperties}
+              >
+                <div className="dept-text">
+                  <h2>{d.name}</h2>
+                  <p>{d.overview}</p>
+                  {ayi && (
+                    <Photo
+                      className="dept-ayi"
+                      photo={photo(ayi)}
+                      alt={`Ayi in ${d.name} colours`}
+                      sizes="220px"
+                      data-in=""
+                    />
+                  )}
                 </div>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+                <div className={`gallery gallery-${d.photos.length}`}>
+                  {d.photos.map((src, i) => (
+                    <Photo
+                      key={src}
+                      photo={photo(src)}
+                      alt={`${d.name} department — photo ${i + 1} of ${d.photos.length}`}
+                      sizes={
+                        i === 0
+                          ? "(min-width: 760px) 700px, 84vw"
+                          : "(min-width: 760px) 340px, 42vw"
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
+            </Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 }

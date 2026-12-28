@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { Photo } from "@/components/site/photo";
 import { Stats } from "@/components/site/stats";
 import { RiseWords, Words } from "@/components/site/words";
@@ -21,20 +22,18 @@ export default function AboutPage() {
 
   return (
     <div className="site">
-      <section className="about-head wrap">
-        <div>
-          <p className="label">About Us</p>
-          <h1 data-in>
-            <RiseWords text={copy("about_heading")} />
-          </h1>
-        </div>
+      <section className="page-head about-head field wrap">
+        <p className="label">About Us</p>
+        <h1 data-in>
+          <RiseWords text={copy("about_heading")} />
+        </h1>
         <p className="intro">{copy("org_tagline")}</p>
       </section>
-      <div className="about-photo open drift">
+      <div className="about-photo card">
         <Photo
           photo={photo("/about/celadon-team.jpg")}
           alt="Ateneo Celadon members"
-          sizes="100vw"
+          sizes="(min-width: 1320px) 1240px, 92vw"
           priority
         />
       </div>
@@ -59,36 +58,40 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Stats />
+      <div className="wrap">
+        <Stats />
+      </div>
 
-      <section className="identity navy section">
-        <div className="wrap identity-grid">
-          <div className="identity-head">
-            <p className="label" data-in>
-              Identity
+      <section className="wrap section">
+        <p className="label" data-in>
+          Identity
+        </p>
+        <h2 data-in>
+          <RiseWords text="What We Stand For" />
+        </h2>
+        <div className="identity">
+          {identity.map(({ heading, body }, i) => (
+            <div
+              className={`card ${i === 0 ? "field" : "tint"}`}
+              key={heading}
+              data-in
+              style={{ "--i": i % 2 } as CSSProperties}
+            >
+              <h3>{heading}</h3>
+              <p>{body}</p>
+            </div>
+          ))}
+          <div className="advocacy card field" data-in style={{ "--i": 1 } as CSSProperties}>
+            <h3>{copy("core_advocacy_heading")}</h3>
+            <p>
+              <Words text={copy("core_advocacy_body")} />
             </p>
-            <h2 data-in>
-              <RiseWords text="What We Stand For" />
-            </h2>
+            <Photo photo={photo("/ayi/ayi.png")} alt="" sizes="200px" />
           </div>
-          <div>
-            {identity.map(({ heading, body }) => (
-              <div className="identity-row" key={heading} data-in>
-                <h3>{heading}</h3>
-                <p>{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="wrap advocacy">
-          <h3 data-in>{copy("core_advocacy_heading")}</h3>
-          <p>
-            <Words text={copy("core_advocacy_body")} />
-          </p>
         </div>
       </section>
 
-      <section className="wrap section">
+      <section className="wrap section flush">
         <h2 data-in>
           <RiseWords text={copy("purposes_heading")} />
         </h2>

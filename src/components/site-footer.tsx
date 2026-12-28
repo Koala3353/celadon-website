@@ -37,7 +37,7 @@ export function SiteFooter() {
 
 function PublicFooter() {
   return (
-    <footer className="site-footer navy wrap">
+    <footer className="site-footer field wrap">
       <div className="footer-grid">
         <div>
           <Photo photo={photo("/brand/dreagle-mark-white.png")} alt="" sizes="110px" />

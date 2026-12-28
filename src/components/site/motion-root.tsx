@@ -24,16 +24,30 @@ export function MotionRoot() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          // Also reveal what a jump link or fast scroll has already passed.
-          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+          if (!entry.isIntersecting) continue;
           entry.target.classList.add("is-in");
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      // Everything above the screen counts as seen, so a jump link or a fast
+      // scroll never leaves a gap behind.
+      { rootMargin: "100000px 0px -8% 0px" },
     );
     for (const el of targets) if (!el.classList.contains("is-in")) observer.observe(el);
-    return () => observer.disconnect();
+
+    // Lets the opening photos lean a little towards the pointer.
+    const art = document.querySelector<HTMLElement>("[data-pointer]");
+    const lean = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      art?.style.setProperty("--px", (e.clientX / window.innerWidth - 0.5).toFixed(3));
+      art?.style.setProperty("--py", (e.clientY / window.innerHeight - 0.5).toFixed(3));
+    };
+    if (art) window.addEventListener("pointermove", lean, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pointermove", lean);
+    };
   }, [pathname]);
 
   return null;

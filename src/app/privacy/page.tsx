@@ -20,7 +20,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function PrivacyPolicyPage() {
   return (
     <div className="site">
-      <section className="plain-head navy wrap">
+      <section className="page-head field wrap">
         <p className="label">Legal</p>
         <h1 data-in>
           <RiseWords text="Privacy Policy" />

@@ -26,29 +26,26 @@ export function SiteHeader({ logo }: { logo: PhotoSource }) {
   }
 
   const path = pathname.replace(/\/$/, "") || "/";
-  const links = (
-    <>
-      {NAV.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={path === href ? "page" : undefined}
-          onClick={() => menu.current?.close()}
-        >
-          {label}
-        </Link>
-      ))}
-      <Link href="/internal">A-yi&rsquo;s Corner</Link>
-    </>
-  );
+  const links = NAV.map(({ href, label }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={path === href ? "page" : undefined}
+      onClick={() => menu.current?.close()}
+    >
+      {label}
+    </Link>
+  ));
+  const corner = <Link href="/internal">A-yi&rsquo;s Corner</Link>;
 
   return (
     <>
       <header className="site-header wrap">
         <Link href="/" aria-label="Ateneo Celadon — home">
-          <Photo photo={logo} alt="" sizes="60px" priority />
+          <Photo photo={logo} alt="" sizes="62px" priority />
         </Link>
         <nav aria-label="Main">{links}</nav>
+        <div className="corner">{corner}</div>
         <button
           type="button"
           className="menu-button text-button"
@@ -58,11 +55,14 @@ export function SiteHeader({ logo }: { logo: PhotoSource }) {
           Menu
         </button>
       </header>
-      <dialog ref={menu} className="site-menu" aria-label="Main menu">
+      <dialog ref={menu} className="site-menu field" aria-label="Main menu">
         <button type="button" className="text-button" onClick={() => menu.current?.close()}>
           Close
         </button>
-        <nav aria-label="Main">{links}</nav>
+        <nav aria-label="Main">
+          {links}
+          {corner}
+        </nav>
       </dialog>
     </>
   );
