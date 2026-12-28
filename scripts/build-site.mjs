@@ -2,12 +2,12 @@
 /**
  * Build one half of the site.
  *
- *   node scripts/build-site.mjs public   -> out/            (GitHub Pages)
- *   node scripts/build-site.mjs portal   -> worker/portal/  (Cloudflare Worker)
+ *   node scripts/build-site.mjs public   -> out/            (Worker celadon-site)
+ *   node scripts/build-site.mjs portal   -> worker/portal/  (Worker celadon-internal-gate)
  *
- * GitHub Pages can't check who is asking, so nothing under /internal may ever
- * be in the Pages artifact. The Worker carries the portal's files itself and
- * only hands them out after sign-in.
+ * The public site is served to anyone who asks, so nothing under /internal may
+ * ever be in out/. The gate Worker carries the portal's files itself and only
+ * hands them out after sign-in.
  *
  * The portal build is self-contained (its scripts load from /internal/_next),
  * so the two halves can be deployed at different times without breaking each

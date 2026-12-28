@@ -1,0 +1,11 @@
+{
+  // The public site: static files from `npm run build`, no code and no address
+  // of its own. The link shortener (celadon-shortlinks) answers for
+  // ateneoceladon.com/* and passes on whatever isn't a short link through a
+  // service binding. The gate (wrangler.jsonc) keeps /internal*.
+  "name": "celadon-site",
+  "compatibility_date": "2026-08-01",
+  "assets": { "directory": "../out", "not_found_handling": "404-page" },
+  "workers_dev": false,
+  "preview_urls": false
+}
