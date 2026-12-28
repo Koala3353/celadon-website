@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import Image from "next/image";
-import { SiteLink as Link } from "@/components/site-link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
-import { asset } from "@/lib/asset";
-import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/container";
 import { InternalNav } from "@/components/internal/internal-nav";
+import { SiteLink as Link } from "@/components/site-link";
+import { Photo } from "@/components/site/photo";
+import type { PhotoSource } from "@/lib/photos";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -17,9 +14,9 @@ const NAV = [
   { href: "/projects", label: "Projects" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ logo }: { logo: PhotoSource }) {
   const pathname = usePathname() ?? "/";
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
 
   // The internal portal (/internal) is a different area with its own nav
   // (dashboard, deputy apps, a way back to the public site) — swap the
@@ -28,225 +25,45 @@ export function SiteHeader() {
     return <InternalNav />;
   }
 
-  return (
-    <header
-      className="sticky top-0 border-b border-border bg-white/85 backdrop-blur-md"
-      style={{ zIndex: "var(--z-nav)" }}
-    >
-      <Container className="flex h-16 items-center justify-between sm:h-[4.5rem]">
-        <div className="flex items-center gap-2 sm:gap-6">
-          <Link
-            href="/"
-            aria-label="Ateneo Celadon — home"
-            className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
-          >
-            <Image
-              src={asset("/brand/dreagle-mark.png")}
-              alt=""
-              width={775}
-              height={775}
-              priority
-              className="h-16 w-auto"
-            />
-            <span className="sr-only">Ateneo Celadon</span>
-          </Link>
-
-          <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-            {NAV.map((item) => (
-              <NavLink key={item.href} item={item} pathname={pathname} />
-            ))}
-          </nav>
-        </div>
-
+  const path = pathname.replace(/\/$/, "") || "/";
+  const links = (
+    <>
+      {NAV.map(({ href, label }) => (
         <Link
-          href="/internal"
-          className="pressable hidden items-center rounded-full bg-navy-tint px-4 py-2 text-xs font-bold uppercase tracking-wider text-navy transition-colors hover:bg-navy/[0.15] sm:flex"
+          key={href}
+          href={href}
+          aria-current={path === href ? "page" : undefined}
+          onClick={() => menu.current?.close()}
         >
-          A-yi&rsquo;s Corner
+          {label}
         </Link>
+      ))}
+      <Link href="/internal">A-yi&rsquo;s Corner</Link>
+    </>
+  );
 
+  return (
+    <>
+      <header className="site-header wrap">
+        <Link href="/" aria-label="Ateneo Celadon — home">
+          <Photo photo={logo} alt="" sizes="60px" priority />
+        </Link>
+        <nav aria-label="Main">{links}</nav>
         <button
           type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
+          className="menu-button text-button"
           aria-haspopup="dialog"
-          aria-expanded={menuOpen}
-          className="pressable flex h-10 w-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-navy-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:hidden"
+          onClick={() => menu.current?.showModal()}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="h-5 w-5"
-            aria-hidden
-          >
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          Menu
         </button>
-      </Container>
-
-      {menuOpen && <MobileMenu pathname={pathname} onClose={() => setMenuOpen(false)} />}
-    </header>
-  );
-}
-
-function NavLink({
-  item,
-  pathname,
-  onClick,
-  variant = "pill",
-}: {
-  item: { href: string; label: string };
-  pathname: string;
-  onClick?: () => void;
-  variant?: "pill" | "block";
-}) {
-  // Nested routes (e.g. /projects/rose-sale) should still light up their
-  // top-level entry.
-  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-  return (
-    <Link
-      href={item.href}
-      onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative font-bold uppercase tracking-wider transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy",
-        variant === "pill" &&
-          cn(
-            "rounded-full px-4 py-2 text-sm",
-            active ? "text-navy" : "text-muted-foreground hover:text-navy"
-          ),
-        variant === "block" &&
-          cn(
-            "rounded-2xl px-4 py-3 text-base",
-            active ? "bg-navy-tint text-navy" : "text-muted-foreground hover:bg-navy-tint hover:text-navy"
-          )
-      )}
-    >
-      {item.label}
-      {variant === "pill" && active && (
-        <span
-          aria-hidden
-          className="absolute inset-x-4 -bottom-px h-0.5 rounded-full bg-navy"
-        />
-      )}
-    </Link>
-  );
-}
-
-// Matches the panel's `duration-300` below — the actual unmount (telling
-// the parent to drop `menuOpen`) waits this long after a close is
-// requested, so the slide-out has time to finish instead of the panel just
-// vanishing mid-transition.
-const MENU_TRANSITION_MS = 300;
-
-function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => void }) {
-  // Starts closed and flips to open one frame after mount, so the panel's
-  // own transition (rather than its resting state) is what carries it
-  // in — a plain `{menuOpen && <MobileMenu/>}` mount has nothing to
-  // transition *from*, which is why it used to just pop into place.
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  // Every close trigger (backdrop, X, Escape, a nav link) goes through
-  // this instead of calling `onClose` directly, so the panel always gets
-  // to slide back out before it's removed from the DOM.
-  const handleClose = () => {
-    setVisible(false);
-    window.setTimeout(onClose, MENU_TRANSITION_MS);
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Main menu"
-      className="fixed inset-0 sm:hidden"
-      style={{ zIndex: "var(--z-overlay)" }}
-    >
-      {/* Darkened backdrop over the rest of the page. */}
-      <div
-        aria-hidden
-        onClick={handleClose}
-        className={cn(
-          "absolute inset-0 bg-ink/80 backdrop-blur-sm transition-opacity duration-300 ease-[var(--ease-out)]",
-          visible ? "opacity-100" : "opacity-0"
-        )}
-      />
-
-      <div
-        className={cn(
-          "absolute inset-y-0 right-0 flex w-full max-w-xs flex-col bg-white p-6 shadow-[var(--shadow-lg)] transition-transform duration-300 ease-[var(--ease-out)]",
-          visible ? "translate-x-0" : "translate-x-full"
-        )}
-      >
-        <div className="flex items-center justify-between">
-          <span className="eyebrow text-accent-ink">Menu</span>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close menu"
-            className="pressable flex h-10 w-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-navy-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="h-5 w-5"
-              aria-hidden
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              pathname={pathname}
-              onClick={handleClose}
-              variant="block"
-            />
-          ))}
-        </nav>
-
-        <Link
-          href="/internal"
-          onClick={handleClose}
-          className="mt-6 flex items-center gap-1.5 rounded-2xl px-4 py-3 text-sm font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-navy-tint hover:text-navy"
-        >
-          A-yi&rsquo;s Corner <span aria-hidden>&rarr;</span>
-        </Link>
-      </div>
-    </div>,
-    document.body
+      </header>
+      <dialog ref={menu} className="site-menu" aria-label="Main menu">
+        <button type="button" className="text-button" onClick={() => menu.current?.close()}>
+          Close
+        </button>
+        <nav aria-label="Main">{links}</nav>
+      </dialog>
+    </>
   );
 }

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./site.css";
 import { asset } from "@/lib/asset";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { copy } from "@/lib/content";
+import { photo } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
@@ -106,7 +108,6 @@ function OrganizationJsonLd() {
   return (
     <script
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
     />
   );
@@ -114,7 +115,7 @@ function OrganizationJsonLd() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${montserrat.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${montserrat.variable} h-full antialiased`}>
       <body className="grain flex min-h-full flex-col bg-background">
         <OrganizationJsonLd />
         <a
@@ -123,7 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader logo={photo("/brand/dreagle-mark.png")} />
         <main id="main" className="flex-1">
           {children}
         </main>

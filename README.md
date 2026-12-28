@@ -23,6 +23,20 @@ Google Sheet  ──npm run sync:content──▶  content/*.csv  ──next bui
 Every page is prerendered to static HTML at build time — which is what makes a
 GitHub Pages deploy possible at all, since Pages serves files and nothing else.
 
+### Two builds
+
+| Build | Command | Goes to | Who can open it |
+| --- | --- | --- | --- |
+| Public site | `npm run build` | `out/` → GitHub Pages | Everyone |
+| Members' portal (`/internal`) | `npm run build:portal` | `worker/portal/` → Cloudflare Worker | Signed-in members |
+
+GitHub Pages has no way to check who is asking, so the portal is never part of
+the public build: `scripts/build-site.mjs` leaves it out, and fails if a
+member's email address turns up in `out/`. The Worker in `worker/` checks the
+Google sign-in against the member list, then serves the portal's files itself.
+It also guards the PM Toolkit. Use `SiteLink` for links, which does a full page
+load when a link crosses between the two builds.
+
 `sync-content.mjs` fetches each tab by **gid** (`/export?format=csv&gid=<id>`),
 not by name through the gviz endpoint. gviz is more convenient to point at a
 new tab, but it has a real server-side cache: a Sheet edit that fixed a
@@ -94,10 +108,21 @@ Notes:
 ```bash
 npm install
 npm run dev            # http://localhost:3000
-npm run build          # static export to ./out
+npm run build          # public site, exported to ./out
+npm run build:portal   # members' portal, exported to ./worker/portal
+npm --prefix worker test   # who the sign-in lets through
 npm run sync:content   # refresh content/*.csv from the Sheet
 npm run lint
 ```
+
+### Photos
+
+`npm run build` first runs `scripts/build-photos.mjs`, which writes every photo
+the public pages use to `public/photos/` as WebP in several widths, so a phone
+never downloads a desktop-sized file. Both that folder and its manifest are
+generated and gitignored. To use a photo, call `photo("/path/in/public.jpg")`
+from `src/lib/photos.ts` and pass the result to `<Photo>`. With `npm run dev`,
+run `npm run build:photos` once first.
 
 ### Why `--webpack`
 
@@ -136,24 +161,38 @@ mascots in `public/ayi/` come from the org's asset Drive.
 
 ### Motion
 
-[anime.js v4](https://animejs.com) drives scroll reveals, the stat counters, the
-hero line reveal, and the filter re-stagger. Everything else — the wordmark
-marquee, hovers, press feedback — is CSS, so it runs off the main thread.
+The public pages' styles and motion are in `src/app/site.css`. Three kinds:
+
+- **On load** — titles rise into place, the Ayis pop up. CSS only.
+- **Once, on entering the screen** — `data-in` elements get `.is-in` from
+  `components/site/motion-root.tsx`.
+- **Tied to scrolling** — the opening photo, the stacked projects, the words
+  that ink in. These are CSS scroll timelines, so they run off the main thread.
+
+Moving between pages, and a project's photo growing into its dialog, use view
+transitions. [anime.js v4](https://animejs.com) drives the stat counters and the
+portal's reveals.
 
 Rules the motion follows:
 
-- Only `transform` and `opacity` animate; nothing triggers layout.
-- Custom `cubic-bezier(0.23, 1, 0.32, 1)` easing; no `linear`/`ease-in-out`
-  defaults, and never `ease-in` on entry.
-- UI transitions stay under 300ms. Reveals run 620ms as scroll choreography.
-- Hover effects are gated behind `@media (hover: hover) and (pointer: fine)`
-  so a tap on touch hardware can't latch them.
-- `prefers-reduced-motion: reduce` disables the marquee and every reveal, and
-  content is shown rather than left in its hidden start state.
-- Nav links don't animate — they're high-frequency targets.
+- The page is complete without it. No JavaScript, no scroll-timeline support or
+  `prefers-reduced-motion: reduce` all show the finished layout.
+- Only `transform`, `opacity` and `clip-path` animate; nothing triggers layout.
+- Custom `cubic-bezier(0.23, 1, 0.32, 1)` easing, except scroll-tied effects,
+  which are linear so they follow the scroll exactly.
+- Hover effects are gated behind `@media (hover: hover)` so a tap on touch
+  hardware can't latch them.
 
 ## Deployment
 
 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)
 builds and publishes to Pages. It needs **no secrets**. One optional repository
 *variable*, `CONTENT_SHEET_ID`, turns on the Sheet refresh (see above).
+
+The portal is separate. The workflow's `portal` job publishes it only if the
+repository has a `CLOUDFLARE_API_TOKEN` secret; otherwise, after changing
+anything under `/internal`, publish it yourself:
+
+```bash
+npm run deploy:portal
+```

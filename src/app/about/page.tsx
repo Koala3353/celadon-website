@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { Container } from "@/components/ui/container";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { Card } from "@/components/ui/card";
-import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/motion/reveal";
-import { Counter } from "@/components/motion/counter";
-import { asset } from "@/lib/asset";
-import { copy, copyList, parseStat } from "@/lib/content";
+import { Photo } from "@/components/site/photo";
+import { Stats } from "@/components/site/stats";
+import { RiseWords, Words } from "@/components/site/words";
+import { copy, copyList } from "@/lib/content";
+import { photo } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -16,111 +12,94 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/" },
 };
 
-const STATS = [
-  ["stat_1_value", "stat_1_label"],
-  ["stat_3_value", "stat_3_label"],
-  ["stat_4_value", "stat_4_label"],
-] as const;
-
 export default function AboutPage() {
+  const identity = [
+    { heading: copy("vision_heading"), body: copy("vision_body") },
+    { heading: copy("mission_heading"), body: copy("mission_body") },
+    { heading: copy("core_competency_heading"), body: copyList("core_competency_body").join(" ") },
+  ];
+
   return (
-    <>
-      <PageHero
-        eyebrow="About Us"
-        title={copy("about_heading")}
-        description={copy("org_tagline")}
-      />
+    <div className="site">
+      <section className="about-head wrap">
+        <div>
+          <p className="label">About Us</p>
+          <h1 data-in>
+            <RiseWords text={copy("about_heading")} />
+          </h1>
+        </div>
+        <p className="intro">{copy("org_tagline")}</p>
+      </section>
+      <div className="about-photo open drift">
+        <Photo
+          photo={photo("/about/celadon-team.jpg")}
+          alt="Ateneo Celadon members"
+          sizes="100vw"
+          priority
+        />
+      </div>
 
-      <Container className="py-16 sm:py-20">
-        {/* ---- Who we are --------------------------------------------- */}
-        <Reveal className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="flex flex-col gap-8">
-            <SectionHeading eyebrow="The organization" title="Celadon at a glance" />
-            <Image
-              src={asset("/about/celadon-team.jpg")}
-              alt="Ateneo Celadon members"
-              width={2000}
-              height={1333}
-              data-reveal
-              className="h-auto w-full rounded-[1.75rem]"
-            />
-          </div>
-          <div className="flex flex-col gap-6 lg:pt-16">
-            <p className="prose-body whitespace-pre-line text-lg text-muted-foreground" data-reveal>
-              {copy("about_body")}
-            </p>
-          </div>
-        </Reveal>
-
-        {/* ---- Stats ---------------------------------------------------- */}
-        <Reveal stagger={60} className="mt-14">
-          <dl className="grid grid-cols-3 gap-x-8 gap-y-10 border-y border-border py-10">
-            {STATS.map(([valueKey, labelKey]) => {
-              const { prefix, value, suffix } = parseStat(copy(valueKey));
-              return (
-                <div
-                  key={valueKey}
-                  className="flex flex-col items-center gap-2 text-center"
-                  data-reveal
-                >
-                  <dd className="display tnum break-words text-4xl text-navy sm:text-5xl">
-                    <Counter value={value} prefix={prefix} suffix={suffix} />
-                  </dd>
-                  <dt className="text-sm text-muted-foreground">{copy(labelKey)}</dt>
-                </div>
-              );
-            })}
-          </dl>
-        </Reveal>
-
-        {/* ---- Identity: Vision, Mission, Core Competency, Core Advocacy -- */}
-        <Reveal className="mt-14">
-          <SectionHeading eyebrow="Identity" title="What We Stand For" />
-        </Reveal>
-        <Reveal stagger={60} className="mt-8 grid gap-6 sm:grid-cols-2">
-          <div data-reveal>
-            <Card className="h-full" innerClassName="flex h-full flex-col gap-3 p-8">
-              <h3 className="display text-2xl text-navy">{copy("vision_heading")}</h3>
-              <p className="prose-body text-muted-foreground">{copy("vision_body")}</p>
-            </Card>
-          </div>
-          <div data-reveal>
-            <Card className="h-full" innerClassName="flex h-full flex-col gap-3 p-8">
-              <h3 className="display text-2xl text-navy">{copy("mission_heading")}</h3>
-              <p className="prose-body text-muted-foreground">{copy("mission_body")}</p>
-            </Card>
-          </div>
-          <div data-reveal>
-            <Card className="h-full" innerClassName="flex h-full flex-col gap-3 p-8">
-              <h3 className="display text-2xl text-navy">{copy("core_competency_heading")}</h3>
-              <p className="prose-body text-muted-foreground">
-                {copyList("core_competency_body").join(" ")}
-              </p>
-            </Card>
-          </div>
-          <div data-reveal>
-            <Card className="h-full" innerClassName="flex h-full flex-col gap-3 p-8">
-              <h3 className="display text-2xl text-navy">{copy("core_advocacy_heading")}</h3>
-              <p className="prose-body text-muted-foreground">{copy("core_advocacy_body")}</p>
-            </Card>
-          </div>
-        </Reveal>
-
-        {/* ---- Purposes & Functions ---------------------------------------- */}
-        <Reveal stagger={60} className="mt-14 border-t border-border pt-14">
-          <h2 className="display text-3xl text-navy sm:text-4xl" data-reveal>
-            {copy("purposes_heading")}
+      <section className="lead wrap section">
+        <div className="lead-head">
+          <p className="label" data-in>
+            The organization
+          </p>
+          <h2 data-in>
+            <RiseWords text="Celadon at a glance" />
           </h2>
-          <ul className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-            {copyList("purposes_body").map((item, i) => (
-              <li key={i} className="prose-body flex gap-3 text-muted-foreground" data-reveal>
-                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-ink" />
-                <span>{item}</span>
-              </li>
+        </div>
+        <div className="lead-body">
+          {copy("about_body")
+            .split(/\n\s*\n/)
+            .map((paragraph, i) => (
+              <p key={i} data-in={i === 0 ? undefined : ""}>
+                {i === 0 ? <Words text={paragraph} /> : paragraph}
+              </p>
             ))}
-          </ul>
-        </Reveal>
-      </Container>
-    </>
+        </div>
+      </section>
+
+      <Stats />
+
+      <section className="identity navy section">
+        <div className="wrap identity-grid">
+          <div className="identity-head">
+            <p className="label" data-in>
+              Identity
+            </p>
+            <h2 data-in>
+              <RiseWords text="What We Stand For" />
+            </h2>
+          </div>
+          <div>
+            {identity.map(({ heading, body }) => (
+              <div className="identity-row" key={heading} data-in>
+                <h3>{heading}</h3>
+                <p>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="wrap advocacy">
+          <h3 data-in>{copy("core_advocacy_heading")}</h3>
+          <p>
+            <Words text={copy("core_advocacy_body")} />
+          </p>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <h2 data-in>
+          <RiseWords text={copy("purposes_heading")} />
+        </h2>
+        <ul className="purposes">
+          {copyList("purposes_body").map((item, i) => (
+            <li key={i} data-in>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

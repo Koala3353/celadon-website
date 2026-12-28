@@ -1,23 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProjectTile } from "@/components/site/project-tile";
+import { Photo } from "@/components/site/photo";
+import { Stats } from "@/components/site/stats";
+import { WordmarkBand } from "@/components/site/wordmark-band";
+import { RiseWords, Words } from "@/components/site/words";
 import { SiteLink as Link } from "@/components/site-link";
-import { asset } from "@/lib/asset";
-import { copy, getPublishedProjects, parseStat } from "@/lib/content";
-import { Container } from "@/components/ui/container";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { ButtonLink } from "@/components/ui/button-link";
-import { ProjectCard } from "@/components/project-card";
-import { PhotoCarousel } from "@/components/photo-carousel";
-import { Marquee } from "@/components/marquee";
-import { Reveal } from "@/components/motion/reveal";
-import { Counter } from "@/components/motion/counter";
-import { HeroLines } from "@/components/motion/hero-lines";
-
-const STATS = [
-  ["stat_1_value", "stat_1_label"],
-  ["stat_3_value", "stat_3_label"],
-  ["stat_4_value", "stat_4_label"],
-] as const;
+import { copy, getPublishedProjects } from "@/lib/content";
+import { photo } from "@/lib/photos";
+import { toTile } from "@/lib/tiles";
 
 // Hand-picked for the home page teaser rather than "whatever's newest" —
 // swap slugs here to feature different projects.
@@ -40,173 +30,133 @@ export const metadata: Metadata = {
 
 export default function Home() {
   const allProjects = getPublishedProjects();
-  const featured = FEATURED_SLUGS.map((slug) =>
-    allProjects.find((p) => p.slug === slug)
-  ).filter((p) => p != null);
+  const featured = FEATURED_SLUGS.map((slug) => allProjects.find((p) => p.slug === slug)).filter(
+    (p) => p != null,
+  );
 
   return (
-    <>
-      {/* ---- Hero: editorial split, type left, mascot right -------------- */}
-      <section
-        className="bg-cover bg-center text-on-navy"
-        style={{
-          backgroundImage:
-            "linear-gradient(100deg, rgba(0,35,87,0.92) 0%, rgba(0,48,120,0.82) 32%, rgba(0,48,120,0.45) 62%, rgba(0,48,120,0.18) 100%), url(" +
-            asset("/hero-collage.jpg") +
-            ")",
-        }}
-      >
-        <Container className="grid items-center gap-12 py-10 sm:py-14 lg:grid-cols-[1.25fr_1fr] lg:py-16">
-          <div className="flex flex-col gap-7">
-            <p className="eyebrow text-link-navy">Est. {copy("est_year")} · Loyola Heights</p>
-
-            <HeroLines
-              lines={[copy("hero_line_1")]}
-              className="display text-[clamp(3.25rem,11vw,8rem)] text-white"
+    <div className="site">
+      {/* The photo starts beside the text and grows to fill the screen as you
+          scroll; the headline slides apart above it. */}
+      <section className="hero navy">
+        <div className="hero-stage">
+          <div className="hero-backdrop">
+            <Photo
+              photo={photo("/hero-collage.jpg")}
+              alt=""
+              sizes="(min-width: 760px) 480px, 130px"
+              loading="eager"
             />
-
-            <Reveal delay={220} className="flex flex-col gap-7">
-              <p
-                className="prose-body max-w-xl text-lg text-on-navy sm:text-xl"
-                data-reveal
-              >
-                {copy("org_tagline")}
-              </p>
-              <div className="flex flex-wrap gap-3" data-reveal>
-                <Link
-                  href="/about"
-                  className="pressable inline-flex items-center rounded-full px-6 py-3 text-sm font-bold uppercase tracking-wider text-white ring-2 ring-inset ring-white/25 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  About us
-                </Link>
-              </div>
-            </Reveal>
           </div>
-
-          <Reveal delay={120} className="relative hidden lg:block">
-            <div
-              aria-hidden
-              className="absolute inset-x-8 bottom-6 top-10 rounded-full bg-link-navy/10 blur-3xl"
-            />
-            <Image
-              src={asset("/ayi/ayi.png")}
-              alt="Ayi, Celadon's panda mascot"
-              width={700}
-              height={919}
+          <h1 className="hero-title">
+            {copy("hero_line_1")
+              .split(" ")
+              .map((word, i) => (
+                <span key={i}>{i > 0 ? ` ${word}` : word}</span>
+              ))}
+          </h1>
+          <div className="hero-text">
+            <p className="label">Est. {copy("est_year")} · Loyola Heights</p>
+            <p className="hero-tagline">{copy("org_tagline")}</p>
+            <Link className="button" href="/about">
+              About us
+            </Link>
+          </div>
+          <div className="hero-photo">
+            <Photo
+              photo={photo("/departments/hr-general-assembly.jpg")}
+              alt="General Assembly"
+              sizes="max(100vw, 165vh)"
               priority
-              data-reveal
-              className="relative mx-auto w-full max-w-[22rem] drop-shadow-2xl"
             />
-          </Reveal>
-        </Container>
+          </div>
+          <Photo
+            className="hero-ayi"
+            photo={photo("/ayi/ayi.png")}
+            alt="Ayi, Celadon's panda mascot"
+            sizes="(min-width: 760px) 22vw, 34vw"
+            priority
+          />
+        </div>
       </section>
 
-      <Marquee />
+      <WordmarkBand />
 
-      {/* ---- Stats ------------------------------------------------------- */}
-      <section className="border-b border-border">
-        <Container>
-          <Reveal as="div" stagger={60}>
-            <dl className="grid grid-cols-3 gap-x-8 gap-y-10 py-10">
-              {STATS.map(([valueKey, labelKey]) => {
-                const { prefix, value, suffix } = parseStat(copy(valueKey));
-                return (
-                  <div
-                    key={valueKey}
-                    className="flex flex-col items-center gap-2 text-center"
-                    data-reveal
-                  >
-                    <dd className="display tnum break-words text-4xl text-navy sm:text-5xl">
-                      <Counter value={value} prefix={prefix} suffix={suffix} />
-                    </dd>
-                    <dt className="text-sm text-muted-foreground">{copy(labelKey)}</dt>
-                  </div>
-                );
-              })}
-            </dl>
-          </Reveal>
-        </Container>
+      <section className="who">
+        <div className="who-text">
+          <div>
+            <p className="label" data-in>
+              About Us
+            </p>
+            <h2 data-in>
+              <RiseWords text={copy("about_heading")} />
+            </h2>
+          </div>
+          <p className="statement">
+            <Words text={copy("about_body_short")} />
+          </p>
+          <Link className="button" href="/about">
+            More about Celadon
+          </Link>
+        </div>
+        <div className="who-photo drift">
+          <Photo
+            photo={photo("/about/celadon-banner.jpg")}
+            alt="The Ateneo Celadon banner at an event"
+            sizes="(min-width: 760px) 42vw, 100vw"
+          />
+        </div>
       </section>
 
-      {/* ---- About ------------------------------------------------------- */}
-      <section className="py-16 sm:py-20">
-        <Container>
-          <Reveal className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="flex flex-col gap-8">
-              <SectionHeading eyebrow="About Us" title={copy("about_heading")} />
-              <Image
-                src={asset("/about/celadon-banner.jpg")}
-                alt="The Ateneo Celadon banner at an event"
-                width={1284}
-                height={801}
-                data-reveal
-                className="h-auto w-full max-w-sm rounded-[1.75rem]"
-              />
-            </div>
-            <div className="flex flex-col gap-6 lg:pt-16">
-              <p className="prose-body whitespace-pre-line text-lg text-muted-foreground" data-reveal>
-                {copy("about_body_short")}
-              </p>
-              <div data-reveal>
-                <ButtonLink href="/about" variant="outline">
-                  More about Celadon
-                </ButtonLink>
-              </div>
-            </div>
-          </Reveal>
-        </Container>
+      <Stats />
+
+      <section className="wrap section">
+        <div className="section-head">
+          <h2 data-in>
+            <RiseWords text={copy("projects_heading")} />
+          </h2>
+          <Link className="button" href="/projects">
+            All projects
+          </Link>
+        </div>
+        <div className="stack">
+          {featured.map((project, i) => (
+            <ProjectTile
+              key={project.slug}
+              project={toTile(project)}
+              sizes="(min-width: 1000px) 60vw, 92vw"
+              style={{ "--i": i } as React.CSSProperties}
+            />
+          ))}
+        </div>
       </section>
 
-      {/* ---- Projects ---------------------------------------------------- */}
-      <section className="border-t border-border py-16 sm:py-20">
-        <Container>
-          <Reveal className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading title={copy("projects_heading")} />
-            <div data-reveal>
-              <ButtonLink href="/projects" variant="outline">
-                All projects
-              </ButtonLink>
-            </div>
-          </Reveal>
-
-          {featured.length > 0 && (
-            <Reveal stagger={70} className="mt-10">
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {featured.map((project) => (
-                  <ProjectCard key={project.slug} project={project} />
-                ))}
-              </div>
-            </Reveal>
-          )}
-        </Container>
+      <section className="zine wrap section">
+        <div className="zine-text">
+          <h2 data-in>
+            <RiseWords text={copy("celazine_heading")} />
+          </h2>
+          <p>{copy("celazine_body")}</p>
+          <a
+            className="button"
+            href={copy("celazine_url")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read CelaZine
+          </a>
+        </div>
+        <div className="zine-covers">
+          {CELAZINE_COVERS.map((cover) => (
+            <Photo
+              key={cover.src}
+              photo={photo(cover.src)}
+              alt={cover.alt}
+              sizes="(min-width: 760px) 26vw, 46vw"
+            />
+          ))}
+        </div>
       </section>
-
-      {/* ---- CelaZine ------------------------------------------------------ */}
-      <section className="border-t border-border py-16 sm:py-20">
-        <Container>
-          <Reveal className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="flex flex-col gap-8">
-              <SectionHeading title={copy("celazine_heading")} />
-              <PhotoCarousel
-                photos={CELAZINE_COVERS.map((cover) => asset(cover.src))}
-                alt="CelaZine issue cover"
-                data-reveal
-                className="aspect-square w-full max-w-xs self-center rounded-2xl border border-border"
-              />
-            </div>
-            <div className="flex flex-col gap-6 lg:pt-16">
-              <p className="prose-body whitespace-pre-line text-lg text-muted-foreground" data-reveal>
-                {copy("celazine_body")}
-              </p>
-              <div data-reveal>
-                <ButtonLink href={copy("celazine_url")} variant="outline" external>
-                  Read CelaZine
-                </ButtonLink>
-              </div>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-    </>
+    </div>
   );
 }

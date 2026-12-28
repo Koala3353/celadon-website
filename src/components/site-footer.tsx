@@ -1,10 +1,10 @@
-import Image from "next/image";
 import { SiteLink as Link } from "@/components/site-link";
-import { asset } from "@/lib/asset";
 import { copy } from "@/lib/content";
 import { Container } from "@/components/ui/container";
 import { FooterFrame } from "@/components/footer-frame";
-import { FooterColumnSwitch } from "@/components/footer-column-switch";
+import { FooterSwitch } from "@/components/footer-switch";
+import { Photo } from "@/components/site/photo";
+import { photo } from "@/lib/photos";
 
 const PUBLIC_NAV = [
   { href: "/about", label: "About Us" },
@@ -24,77 +24,83 @@ const INTERNAL_NAV = [
   { href: "/internal/ebcb-directory", label: "EBCB Directory" },
 ];
 
-export function SiteFooter() {
-  const year = new Date().getFullYear();
+const socials = () => [
+  { label: "Instagram", href: copy("org_instagram"), Icon: InstagramIcon },
+  { label: "Facebook", href: copy("org_facebook"), Icon: FacebookIcon },
+  { label: "TikTok", href: copy("org_tiktok"), Icon: TikTokIcon },
+  { label: "Email us", href: `mailto:${copy("org_email")}`, Icon: MailIcon },
+];
 
-  const socials = [
-    { label: "Instagram", href: copy("org_instagram"), Icon: InstagramIcon },
-    { label: "Facebook", href: copy("org_facebook"), Icon: FacebookIcon },
-    { label: "TikTok", href: copy("org_tiktok"), Icon: TikTokIcon },
-    { label: "Email us", href: `mailto:${copy("org_email")}`, Icon: MailIcon },
-  ];
+export function SiteFooter() {
+  return <FooterSwitch publicContent={<PublicFooter />} internalContent={<InternalFooter />} />;
+}
+
+function PublicFooter() {
+  return (
+    <footer className="site-footer navy wrap">
+      <div className="footer-grid">
+        <div>
+          <Photo photo={photo("/brand/dreagle-mark-white.png")} alt="" sizes="110px" />
+          <span className="sr-only">Ateneo Celadon</span>
+          <p>{copy("org_tagline")}</p>
+        </div>
+        <nav aria-label="Footer">
+          <h2>Explore</h2>
+          {PUBLIC_NAV.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div>
+          <h2>Connect with us</h2>
+          <address>{copy("org_address")}</address>
+          <div className="footer-social">
+            {socials().map(({ label, href, Icon }) => (
+              <a key={label} href={href} aria-label={label}>
+                <Icon />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      <small>Copyright © {new Date().getFullYear()} Ateneo Celadon. All rights reserved.</small>
+    </footer>
+  );
+}
+
+function InternalFooter() {
+  const year = new Date().getFullYear();
 
   return (
     <FooterFrame>
       <Container className="grid gap-8 py-12 lg:grid-cols-[1.4fr_1fr_1fr]">
-        <FooterColumnSwitch
-          publicContent={
-            <div className="flex flex-col gap-4">
-              <Image
-                src={asset("/brand/dreagle-mark-white.png")}
-                alt=""
-                width={5000}
-                height={5000}
-                className="h-20 w-auto self-start"
-              />
-              <span className="sr-only">Ateneo Celadon</span>
-              <p className="prose-body max-w-sm text-sm">{copy("org_tagline")}</p>
-            </div>
-          }
-          internalContent={
-            <div className="flex flex-col gap-3">
-              <h2 className="sky-display text-3xl font-bold sm:text-4xl">Have Questions?</h2>
-              <p className="prose-body max-w-sm text-sm">
-                Feel free to send a message to any member of the{" "}
-                <Link href="/internal/ebcb-directory" className="underline underline-offset-4 hover:no-underline">
-                  EBCB 2026 - 2027
-                </Link>
-                !
-              </p>
-            </div>
-          }
-        />
+        <div className="flex flex-col gap-3">
+          <h2 className="sky-display text-3xl font-bold sm:text-4xl">Have Questions?</h2>
+          <p className="prose-body max-w-sm text-sm">
+            Feel free to send a message to any member of the{" "}
+            <Link
+              href="/internal/ebcb-directory"
+              className="underline underline-offset-4 hover:no-underline"
+            >
+              EBCB 2026 - 2027
+            </Link>
+            !
+          </p>
+        </div>
 
-        <FooterColumnSwitch
-          publicContent={
-            <nav aria-label="Footer" className="flex flex-col gap-3">
-              <h2 className="eyebrow text-white">Explore</h2>
-              {PUBLIC_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="w-fit text-sm text-on-navy underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          }
-          internalContent={
-            <nav aria-label="Footer" className="flex flex-col gap-3">
-              <h2 className="eyebrow text-white">Explore</h2>
-              {INTERNAL_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="w-fit text-sm text-on-navy underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          }
-        />
+        <nav aria-label="Footer" className="flex flex-col gap-3">
+          <h2 className="eyebrow text-white">Explore</h2>
+          {INTERNAL_NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="w-fit text-sm text-on-navy underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex flex-col gap-3">
           <h2 className="eyebrow text-white">Connect with us</h2>
@@ -102,7 +108,7 @@ export function SiteFooter() {
             {copy("org_address")}
           </address>
           <div className="mt-2 flex gap-5">
-            {socials.map(({ label, href, Icon }) => (
+            {socials().map(({ label, href, Icon }) => (
               <a
                 key={label}
                 href={href}

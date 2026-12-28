@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/container";
-import { PageHero } from "@/components/page-hero";
-import { ProjectCard } from "@/components/project-card";
-import { Reveal } from "@/components/motion/reveal";
+import { MonthBar } from "@/components/site/month-bar";
+import { ProjectTile } from "@/components/site/project-tile";
+import { RiseWords } from "@/components/site/words";
 import { copy, getPublishedProjects } from "@/lib/content";
+import { formatExecutionDate } from "@/lib/format";
+import { toTile } from "@/lib/tiles";
+import type { Project } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -12,33 +14,60 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects/" },
 };
 
+/** Projects grouped by the month they first run, in calendar order. */
+function byMonth(projects: Project[]) {
+  const groups = new Map<string, Project[]>();
+  for (const project of projects) {
+    const key = [...project.executionDates].sort()[0] ?? String(project.year);
+    groups.set(key, [...(groups.get(key) ?? []), project]);
+  }
+  return [...groups].map(([key, items]) => {
+    const [month, year] = formatExecutionDate(key).split(" ");
+    return { id: `m-${key}`, month, year, items };
+  });
+}
+
 export default function ProjectsPage() {
   const projects = getPublishedProjects();
+  const months = byMonth(projects);
 
   return (
-    <>
-      <PageHero
-        eyebrow="Our work"
-        title={copy("projects_heading")}
-        description={copy("projects_body")}
-      />
-      <Container className="py-20">
-        <p className="mb-8 text-sm text-muted-foreground">
+    <div className="site">
+      <section className="projects-head navy wrap">
+        <p className="label">Our work</p>
+        <h1 data-in>
+          <RiseWords text={copy("projects_heading")} />
+        </h1>
+        <p className="intro">{copy("projects_body")}</p>
+        <p className="count">
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </p>
+      </section>
 
-        {projects.length === 0 ? (
-          <p className="text-muted-foreground">No projects published yet.</p>
-        ) : (
-          <Reveal stagger={50}>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
-              ))}
-            </div>
-          </Reveal>
-        )}
-      </Container>
-    </>
+      {projects.length === 0 ? (
+        <p className="wrap section">No projects published yet.</p>
+      ) : (
+        <>
+          <MonthBar months={months.map(({ id, month }) => ({ id, label: month }))} />
+          {months.map(({ id, month, year, items }) => (
+            <section className="month wrap" id={id} key={id}>
+              <h2 data-in>
+                <RiseWords text={month} />
+                {year && <small>{year}</small>}
+              </h2>
+              <div className={`month-tiles month-${Math.min(items.length, 3)}`}>
+                {items.map((project) => (
+                  <ProjectTile
+                    key={project.slug}
+                    project={toTile(project)}
+                    sizes="(min-width: 940px) 45vw, 92vw"
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </>
+      )}
+    </div>
   );
 }

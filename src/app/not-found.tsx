@@ -1,26 +1,24 @@
-import { Container } from "@/components/ui/container";
-import { ButtonLink } from "@/components/ui/button-link";
+import { SiteLink as Link } from "@/components/site-link";
+import { RiseWords } from "@/components/site/words";
 
 export default function NotFound() {
   return (
-    <section className="navy-field text-on-navy">
-      <div className="navy-grid">
-        <Container className="flex flex-col items-start gap-7 py-32">
-          <p className="eyebrow text-link-navy">Error 404</p>
-          <h1 className="display max-w-3xl text-5xl text-white sm:text-7xl">
-            This page doesn&apos;t exist
+    <div className="site">
+      <section className="plain-head missing navy wrap">
+        <div>
+          <p className="label">Error 404</p>
+          <h1 data-in>
+            <RiseWords text="This page doesn't exist" />
           </h1>
-          <p className="prose-body max-w-xl text-lg text-on-navy">
-            The link may be out of date, or the page may have moved. Everything
-            Celadon publishes is reachable from the main navigation.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/" variant="onNavy">
-              Back to home
-            </ButtonLink>
-          </div>
-        </Container>
-      </div>
-    </section>
+        </div>
+        <p className="intro">
+          The link may be out of date, or the page may have moved. Everything Celadon publishes is
+          reachable from the main navigation.
+        </p>
+        <Link className="button" href="/">
+          Back to home
+        </Link>
+      </section>
+    </div>
   );
 }

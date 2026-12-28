@@ -20,7 +20,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(ROOT, "public");
 const OUT = path.join(PUBLIC, "photos");
 const MANIFEST = path.join(ROOT, "content", "photos.json");
-const WIDTHS = [480, 960, 1600];
+const WIDTHS = [240, 480, 720, 960, 1600];
 
 const read = (file) => fs.readFile(path.join(ROOT, file), "utf8");
 const listDir = async (dir) =>
@@ -28,8 +28,12 @@ const listDir = async (dir) =>
     .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
     .map((f) => `/${dir}/${f}`);
 
-const sheets = (await Promise.all(["content/projects.csv", "content/departments.csv"].map(read))).join("\n");
-const driveIds = [...sheets.matchAll(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/g)].map((m) => m[1]);
+const sheets = (
+  await Promise.all(["content/projects.csv", "content/departments.csv"].map(read))
+).join("\n");
+const driveIds = [...sheets.matchAll(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/g)].map(
+  (m) => m[1],
+);
 
 const sources = new Set([
   "/hero-collage.jpg",
@@ -59,19 +63,27 @@ let bytes = 0;
 
 async function build(source) {
   const input = await load(source);
-  const { width, height } = (await sharp(input).rotate().toBuffer({ resolveWithObject: true })).info;
+  const { width, height } = (await sharp(input).rotate().toBuffer({ resolveWithObject: true }))
+    .info;
   const hash = crypto.createHash("sha256").update(input).digest("hex").slice(0, 10);
-  const cap = Math.min(width, source.startsWith("/brand/") ? 480 : source.startsWith("/ayi/") ? 700 : 1600);
+  const cap = Math.min(
+    width,
+    source.startsWith("/brand/") ? 480 : source.startsWith("/ayi/") ? 700 : 1600,
+  );
   const widths = [...new Set([...WIDTHS.filter((w) => w < cap), cap])];
 
   const variants = await Promise.all(
     widths.map(async (w) => {
       const name = `${hash}-${w}.webp`;
-      const file = await sharp(input).rotate().resize(w).webp({ quality: 74, alphaQuality: 90 }).toBuffer();
+      const file = await sharp(input)
+        .rotate()
+        .resize(w)
+        .webp({ quality: 74, alphaQuality: 90 })
+        .toBuffer();
       await fs.writeFile(path.join(OUT, name), file);
       bytes += file.length;
       return [`/photos/${name}`, w];
-    })
+    }),
   );
   manifest[source] = { width, height, variants };
 }
@@ -80,7 +92,7 @@ const queue = [...sources];
 let skipped = 0;
 await Promise.all(
   Array.from({ length: 6 }, async () => {
-    for (let source; (source = queue.shift()); ) {
+    for (let source; (source = queue.shift());) {
       try {
         await build(source);
       } catch (err) {
@@ -88,9 +100,11 @@ await Promise.all(
         console.warn(`! ${source}: ${err.message} — using the original`);
       }
     }
-  })
+  }),
 );
 
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
 await fs.writeFile(MANIFEST, JSON.stringify(sorted, null, 2) + "\n");
-console.log(`✓ ${Object.keys(manifest).length} photos, ${(bytes / 1e6).toFixed(1)} MB in all sizes${skipped ? `, ${skipped} skipped` : ""}`);
+console.log(
+  `✓ ${Object.keys(manifest).length} photos, ${(bytes / 1e6).toFixed(1)} MB in all sizes${skipped ? `, ${skipped} skipped` : ""}`,
+);
