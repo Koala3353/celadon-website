@@ -57,7 +57,7 @@ export default function ChineseNewYearProjectPage() {
 
   return (
     <div
-      className={cn(nunito.variable, dmSans.variable, "[font-family:var(--font-cny-body)]")}
+      className={cn("page-detail", nunito.variable, dmSans.variable, "[font-family:var(--font-cny-body)]")}
       style={
         {
           "--dept-accent": project.accent.base,
@@ -103,9 +103,9 @@ export default function ChineseNewYearProjectPage() {
       </section>
 
       {/* Letter from the PMs */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+          <Reveal className="split split-gap">
             <p
               className="flex items-center gap-2 text-xl font-black sm:text-2xl [font-family:var(--font-cny-heading)] [color:#d0353e]"
               data-reveal
@@ -129,9 +129,9 @@ export default function ChineseNewYearProjectPage() {
       </section>
 
       {/* What is Chinese New Year? + Vision */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
             <div className="flex flex-col gap-4 text-left">
               <Heading>{project.whatIsIt.heading}</Heading>
               <RichParagraphs
@@ -147,7 +147,7 @@ export default function ChineseNewYearProjectPage() {
             />
           </Reveal>
 
-          <Reveal className="mx-auto mt-10 flex w-full max-w-3xl flex-col gap-3 text-left">
+          <Reveal className="mt-16 split split-gap text-left">
             <Heading>🎯 Vision</Heading>
             <RichParagraphs
               paragraphs={project.vision}
@@ -161,9 +161,9 @@ export default function ChineseNewYearProjectPage() {
 
       {/* Why join CNY '27? — testimonials, as the PDF's own designed graphic
           rather than pulled apart into generic cards. */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>💬 Why join CNY &lsquo;27?</Heading>
           </Reveal>
           {project.testimonialsImage && (
@@ -195,36 +195,36 @@ export default function ChineseNewYearProjectPage() {
       </section>
 
       {/* Timeline */}
-      <section className="bg-dept-tint py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+      <section className="bg-dept-tint band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>📌 Project Timeline</Heading>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-xl">
+          <Reveal className="mt-10 w-full max-w-xl">
             <Timeline items={project.timeline} />
           </Reveal>
         </Container>
       </section>
 
       {/* Core Team Committees */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>👥 Core Team Committees</Heading>
             <p className="prose-body mt-3 text-muted-foreground" data-reveal>
               Open a committee to see its description and general responsibilities.
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             <ListAccordion groups={project.committees} />
           </Reveal>
         </Container>
       </section>
 
       {/* FAQs */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl">
+          <Reveal className="split">
             <Heading>❓ FAQs</Heading>
             <div className="mt-6 flex flex-col gap-6">
               {project.faqs.map((faq) => (
@@ -251,9 +251,9 @@ export default function ChineseNewYearProjectPage() {
           padding sits directly above the footer's own white margin gap.
           Letting the tint show through here instead would cut off abruptly
           right where the footer art needs to fade in cleanly. */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>✉️ Reach out to your PMs:</Heading>
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
               {project.contacts.map((contact) => (

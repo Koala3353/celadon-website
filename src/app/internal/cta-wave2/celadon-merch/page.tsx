@@ -77,7 +77,7 @@ export default function CeladonMerchProjectPage() {
 
   return (
     <div
-      className={`${kumbhSans.variable} ${libreBaskerville.variable} [font-family:var(--font-cm-body)]`}
+      className={`page-detail ${kumbhSans.variable} ${libreBaskerville.variable} [font-family:var(--font-cm-body)]`}
       style={
         {
           "--dept-accent": project.accent.base,
@@ -141,9 +141,9 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* What is CelaMerch? */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-12">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-12">
             <div className="flex flex-col gap-4 text-left">
               <Heading>
                 What is <Red>Cela</Red>
@@ -173,9 +173,9 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* A Message from the PMs */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-2xl flex-col gap-4 text-left">
+          <Reveal className="split split-gap text-left">
             <Heading>
               A <Red>Message</Red> from the PMs&hellip;
             </Heading>
@@ -192,9 +192,9 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* Vision + Thrust */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-4xl gap-6 sm:grid-cols-2">
+          <Reveal className="grid w-full gap-6 sm:grid-cols-2">
             {[
               { heading: "Our", word: "Vision", color: RED, body: project.vision },
               { heading: "Our", word: "Thrust", color: ORANGE_TEXT, body: project.thrust },
@@ -215,27 +215,27 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* Project Timeline */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>Project Timeline</Heading>
           </Reveal>
-          <Reveal className="mx-auto mt-8 w-full max-w-2xl">
+          <Reveal className="mt-8 w-full">
             <Timeline items={project.timeline} />
           </Reveal>
         </Container>
       </section>
 
       {/* Who are we looking for? */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>Who are we looking for?</Heading>
             <p className="prose-body mt-3 text-muted-foreground" data-reveal>
               Open a committee to see what it handles and who it&rsquo;s looking for.
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             {/* Committee names in the doc's heading face, Libre Baskerville. */}
             <div className="[&_summary>span]:[font-family:var(--font-cm-heading)]">
               <ListAccordion groups={project.committees} />
@@ -245,9 +245,9 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* Committee Specific Requirements */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>Committee Specific Requirements</Heading>
             <p className="prose-body mt-3 text-dept-ink/80" data-reveal>
               Note that the following committees are required to submit additional requirements for their
@@ -280,9 +280,9 @@ export default function CeladonMerchProjectPage() {
       </section>
 
       {/* Project FAQs! */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>
               Project <Red>FAQs</Red>!
             </Heading>
@@ -294,7 +294,7 @@ export default function CeladonMerchProjectPage() {
       {/* Flat white — last section, footer sits directly below. */}
       <section className="bg-white pb-14 pt-4 sm:pb-20">
         <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+          <Reveal className="split text-left">
             <Heading>
               Contact <Red>Us</Red>!!
             </Heading>

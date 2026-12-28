@@ -22,7 +22,7 @@ export function SiteHeader({ logo }: { logo: PhotoSource }) {
   // (dashboard, deputy apps, a way back to the public site) — swap the
   // whole header rather than trying to make one nav serve both.
   if (pathname === "/internal" || pathname.startsWith("/internal/")) {
-    return <InternalNav />;
+    return <InternalNav logo={logo} />;
   }
 
   const path = pathname.replace(/\/$/, "") || "/";

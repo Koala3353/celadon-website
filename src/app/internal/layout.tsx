@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import "../portal.css";
 
 // Served from src/fonts rather than fetched from Google Fonts at build
 // time — see src/fonts/README.md.
@@ -18,5 +19,5 @@ const fraunces = localFont({
 // high-contrast serif — Fraunces is the closer match in tone.)
 
 export default function InternalLayout({ children }: { children: React.ReactNode }) {
-  return <div className={fraunces.variable}>{children}</div>;
+  return <div className={`portal ${fraunces.variable}`}>{children}</div>;
 }

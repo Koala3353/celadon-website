@@ -50,7 +50,7 @@ export default function JadeBusinessSummitProjectPage() {
 
   return (
     <div
-      className={kumbhSans.className}
+      className={`page-detail ${kumbhSans.className}`}
       style={
         {
           "--dept-accent": project.accent.base,
@@ -134,9 +134,9 @@ export default function JadeBusinessSummitProjectPage() {
       </section>
 
       {/* Letter from the PMs */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+          <Reveal className="split split-gap">
             <p className="text-xl font-bold [color:#579782]" data-reveal>
               Dear JADE Applicant,
             </p>
@@ -155,9 +155,9 @@ export default function JadeBusinessSummitProjectPage() {
       </section>
 
       {/* What is the Jade Business Summit? + Vision */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
             <div className="flex flex-col gap-4 text-left">
               <Heading>{project.whatIsIt.heading}</Heading>
               <RichParagraphs
@@ -173,7 +173,7 @@ export default function JadeBusinessSummitProjectPage() {
             />
           </Reveal>
 
-          <Reveal className="mx-auto mt-10 flex w-full max-w-3xl flex-col gap-3 text-left">
+          <Reveal className="mt-16 split split-gap text-left">
             <Heading>🎯 Vision & Thrust</Heading>
             <RichParagraphs
               paragraphs={project.vision}
@@ -186,36 +186,36 @@ export default function JadeBusinessSummitProjectPage() {
       </section>
 
       {/* Timeline */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>📌 Project Timeline</Heading>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-xl">
+          <Reveal className="mt-10 w-full max-w-xl">
             <Timeline items={project.timeline} />
           </Reveal>
         </Container>
       </section>
 
       {/* Core Team Committees */}
-      <section className="bg-dept-tint py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-dept-tint band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>👥 Core Team Committees</Heading>
             <p className="prose-body mt-3 text-muted-foreground" data-reveal>
               Open a position to see its general responsibilities.
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             <ListAccordion groups={project.committees} />
           </Reveal>
         </Container>
       </section>
 
       {/* Flat white — last section, footer sits directly below. */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>✉️ Contact us!</Heading>
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
               {project.contacts.map((contact) => (

@@ -106,7 +106,7 @@ export default function CelaballProjectPage() {
 
   return (
     <div
-      className={cn(ebGaramond.className, "text-[17px] leading-relaxed")}
+      className={cn("page-detail", ebGaramond.className, "text-[17px] leading-relaxed")}
       style={
         {
           // Read by the floating Apply button and BackLink.
@@ -143,7 +143,7 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* What is Celaball? */}
-      <section className="relative overflow-hidden bg-white py-12 sm:py-16">
+      <section className="relative overflow-hidden bg-white band-y">
         {/* The doc's drifting sunset clouds, behind this section's text. */}
         <Image
           src={asset("/internal/cta-wave2/cb-cloud.webp")}
@@ -154,7 +154,7 @@ export default function CelaballProjectPage() {
           className="pointer-events-none absolute -right-10 -top-6 w-[22rem] opacity-50 mix-blend-multiply sm:w-[30rem]"
         />
         <Container className="relative">
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-12">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-12">
             <div className="flex flex-col gap-4 text-left">
               <Heading color={TEXT.amber}>What is Celaball?</Heading>
               <p className="font-bold italic" data-reveal>
@@ -194,9 +194,9 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* Dear Applicant */}
-      <section className="py-12 sm:py-16" style={{ backgroundColor: P.cream }}>
+      <section className="band-y" style={{ backgroundColor: P.cream }}>
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:gap-12">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1fr_1.2fr] md:gap-12">
             <div className="flex flex-col gap-5">
               <Heading color={TEXT.orange}>Dear Applicant,</Heading>
               <div className="relative aspect-[1648/962] w-full overflow-hidden rounded-2xl shadow-[var(--shadow-md)]" data-reveal>
@@ -241,9 +241,9 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* Jia Yuan — this year's theme */}
-      <section className="bg-white py-12 sm:py-16">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+          <Reveal className="flex w-full flex-col items-center text-center">
             <div className="flex items-center gap-3" data-reveal>
               <Image
                 src={asset("/internal/cta-wave2/cb-butterfly.webp")}
@@ -263,7 +263,7 @@ export default function CelaballProjectPage() {
               </div>
             </div>
           </Reveal>
-          <Reveal stagger={80} className="mx-auto mt-10 grid w-full max-w-4xl gap-10 sm:grid-cols-2">
+          <Reveal stagger={80} className="mt-16 grid w-full gap-10 sm:grid-cols-2">
             {project.theme.parts.map((part) => {
               const glyphColor = part.tone === "teal" ? P.teal : P.coral;
               const labelColor = part.tone === "teal" ? TEXT.teal : TEXT.coral;
@@ -283,7 +283,7 @@ export default function CelaballProjectPage() {
               );
             })}
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-4xl">
+          <Reveal className="mt-16 w-full">
             <p className="rounded-2xl px-6 py-5 text-center" style={{ backgroundColor: P.cream }} data-reveal>
               {project.theme.together[0].map((run, i) =>
                 run.bold ? (
@@ -302,13 +302,13 @@ export default function CelaballProjectPage() {
       {/* Our Objectives */}
       <section className="bg-white pb-12 sm:pb-16">
         <Container>
-          <Reveal className="mx-auto w-full max-w-4xl">
+          <Reveal className="w-full">
             <Stars color={P.amber} className="text-center text-lg" />
             <div className="mt-6 text-left">
               <Heading color={TEXT.coral}>Our Objectives</Heading>
             </div>
           </Reveal>
-          <Reveal stagger={80} className="mx-auto mt-6 grid w-full max-w-4xl gap-8 sm:grid-cols-2">
+          <Reveal stagger={80} className="mt-6 grid w-full gap-8 sm:grid-cols-2">
             {project.objectives.map((obj) => (
               <div key={obj.title} className="flex flex-col gap-2 text-left" data-reveal>
                 <h3 className="text-xl font-bold" style={{ color: TEXT.teal }}>
@@ -322,11 +322,11 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* Project Timeline */}
-      <section className="py-12 sm:py-16" style={{ backgroundColor: P.cream }}>
+      <section className="band-y" style={{ backgroundColor: P.cream }}>
         <Container>
           {/* Heading sits flush on top of the timeline, left-aligned; the
               moon hangs beside it without adding to its height. */}
-          <Reveal className="mx-auto flex w-full max-w-3xl justify-start text-left">
+          <Reveal className="flex w-full justify-start text-left">
             <div className="relative">
               <Image
                 src={asset("/internal/cta-wave2/cb-moon.webp")}
@@ -342,7 +342,7 @@ export default function CelaballProjectPage() {
               <Stars color={TEXT.orange} className="text-sm" />
             </div>
           </Reveal>
-          <Reveal className="mx-auto mt-2 w-full max-w-3xl">
+          <Reveal className="mt-2 w-full">
             <Timeline
               items={project.timeline.map((row) => ({
                 date: row.date,
@@ -357,15 +357,15 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* Who are we looking for? */}
-      <section className="bg-white py-12 sm:py-16">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading color={TEXT.orange}>Who are we looking for?</Heading>
             <p className="mt-3" data-reveal>
               {project.lookingFor}
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-8 w-full max-w-3xl">
+          <Reveal className="mt-8 w-full">
             {/* Garamond reads small, so the duties inside each committee go up
                 a step from the accordion's default 14px. */}
             <div className="[&_details>div_li]:text-[17px] [&_details>div_p]:text-[17px]">
@@ -376,9 +376,9 @@ export default function CelaballProjectPage() {
       </section>
 
       {/* FAQs */}
-      <section className="py-12 sm:py-16" style={{ backgroundColor: P.cream }}>
+      <section className="band-y" style={{ backgroundColor: P.cream }}>
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading color={TEXT.amber}>FAQs</Heading>
             <ProjectFaqs faqs={project.faqs} />
           </Reveal>
@@ -388,7 +388,7 @@ export default function CelaballProjectPage() {
       {/* Flat white — last section, footer sits directly below. */}
       <section className="bg-white pb-14 pt-12 sm:pb-20 sm:pt-16">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-2xl flex-col items-center text-center">
+          <Reveal className="flex split flex-col items-center text-center">
             <Heading color={TEXT.orange}>Contact Us!</Heading>
             <Stars color={P.amber} className="mt-1 text-sm" />
             <p className="mt-4" data-reveal>

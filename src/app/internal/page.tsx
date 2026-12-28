@@ -25,27 +25,20 @@ export default function InternalPortalHomePage() {
         heroImage={{ src: "/internal/ayis-corner-cover.webp", alt: "A-yi's Corner" }}
       />
 
-      {/* One continuous ambient wash for the whole page body, same technique
-          as the dept-apps hub — sections below are spacing and content only. */}
-      <div className="sky-tint-field">
+      {/* Slides up over the artwork. */}
+      <div className="sheet bg-white">
         {/* The Deputy and Core Team application cards sat here until both
             closed. Their pages still resolve from direct links, with a
             ClosedBanner. */}
 
         {/* ---- Core Team committees ----------------------------------- */}
-        {/* Flat white, not the ambient wash — this is the last section on
-            the page, and its bottom padding sits directly above the
-            footer's own plain-white margin gap. Letting the wash show
-            through here instead would cut off abruptly right where the
-            footer needs to fade in cleanly (same fix as the dept-apps hub
-            and EBCB directory pages). */}
-        <section className="bg-white pb-16 pt-16 sm:pb-20 sm:pt-20">
+        <section className="band-y">
           <Container>
-            <Reveal className="mx-auto max-w-2xl text-center">
+            <Reveal className="max-w-3xl">
               <p className="sky-display eyebrow text-sky-navy/70" data-reveal>
                 Core Team
               </p>
-              <h2 className="sky-display mt-4 text-3xl font-semibold text-sky-navy sm:text-5xl" data-reveal>
+              <h2 className="sky-display mt-4 font-semibold text-sky-navy" data-reveal>
                 The committees
               </h2>
               <p className="prose-body mt-5 text-lg text-muted-foreground" data-reveal>
@@ -53,11 +46,7 @@ export default function InternalPortalHomePage() {
                 actually involves.
               </p>
             </Reveal>
-            <Reveal className="mt-10">
-              <div data-reveal>
-                <CommitteeExplorer committees={coreTeamCommittees} />
-              </div>
-            </Reveal>
+            <CommitteeExplorer committees={coreTeamCommittees} />
           </Container>
         </section>
       </div>
