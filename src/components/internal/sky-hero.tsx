@@ -49,6 +49,10 @@ export function SkyHero({
       {!heroImage && !backgroundImage && !plain && <div className="absolute inset-0 sky-grid" />}
       {backgroundImage && <div className="absolute inset-0 bg-sky-navy/45" aria-hidden />}
 
+      {/* The banner artwork carries the title as lettering, so the page still
+          needs a real heading for screen readers. */}
+      {heroImage && <h1 className="sr-only">{title}</h1>}
+
       {heroImage ? (
         <Reveal>
           <Image

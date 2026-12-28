@@ -88,6 +88,7 @@ export default function CeladonMerchProjectPage() {
     >
       <section className="relative overflow-hidden bg-dept-tint text-dept-ink">
         <ClosedBanner>Wave 2 Core Team Applications are now closed.</ClosedBanner>
+        {project.heroImage && <h1 className="sr-only">{project.name}</h1>}
         <BackLink href="/internal/cta-wave2" label="All Projects" />
 
         <div

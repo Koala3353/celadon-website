@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import Image from "next/image";
 import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";

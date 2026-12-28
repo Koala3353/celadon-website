@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { asset } from "@/lib/asset";
 import { copy } from "@/lib/content";
 import { Container } from "@/components/ui/container";
