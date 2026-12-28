@@ -1,5 +1,5 @@
 // Calls the Worker's real fetch handler with a throwaway secret and roster.
-// No network: the toolkit's origin and the portal files are stubs.
+// No network: the toolkit and the portal files are stubs.
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -12,7 +12,7 @@ let worker;
 before(async () => {
   const out = await build({ entryPoints: ["src/index.ts"], bundle: true, format: "esm", write: false });
   worker = (await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`)).default;
-  globalThis.fetch = async (req) => new Response(`TOOLKIT ${new URL(req.url ?? req).pathname}`);
+  globalThis.fetch = async () => { throw new Error("no network in these tests"); };
 });
 
 const env = {
@@ -22,6 +22,7 @@ const env = {
   ALLOWED_EMAIL_DOMAINS: "student.ateneo.edu,ateneo-celadon.org",
   MEMBERS: { get: async (key) => (key === MEMBER ? "1" : null) },
   ASSETS: { fetch: async (req) => new Response(`PORTAL ${new URL(req.url).pathname}`) },
+  TOOLKIT: { fetch: async (req) => new Response(`TOOLKIT ${new URL(req.url).pathname}`) },
 };
 
 const b64 = (v) => Buffer.from(v).toString("base64url");
@@ -105,4 +106,12 @@ test("sign-in only ever returns to a gated page", async () => {
 test("a malformed cookie doesn't crash the callback", async () => {
   const res = await get(`${PORTAL}/internal/__auth/callback?code=x&state=a.b`, { Cookie: "junk=%E0%A4%A" });
   assert.equal(res.status, 302);
+});
+
+test("www goes to the same page without www", async () => {
+  for (const p of ["/about/?a=1", "//evil.example/", "/internal/"]) {
+    const res = await get(`https://www.ateneoceladon.com${p}`);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("Location"), PORTAL + p);
+  }
 });
