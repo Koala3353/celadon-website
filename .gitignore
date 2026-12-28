@@ -56,3 +56,6 @@ next-env.d.ts
 /worker/members-kv.json
 # Portal files the Worker serves — built by `npm run build:portal`.
 /worker/portal
+# Resized photos — built by `npm run build:photos`.
+/public/photos
+/content/photos.json

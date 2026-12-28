@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "sync:content": "node scripts/sync-content.mjs",
-    "deploy:portal": "npm run build:portal && npm --prefix worker run deploy"
+    "deploy:portal": "npm run build:portal && npm --prefix worker run deploy",
+    "build:photos": "node scripts/build-photos.mjs"
   },
   "dependencies": {
     "animejs": "^4.5.0",
@@ -25,6 +26,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "sharp": "^0.35.3"
   }
 }
