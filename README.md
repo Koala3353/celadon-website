@@ -17,11 +17,11 @@ Google Sheet  ──npm run sync:content──▶  content/*.csv  ──next bui
                                                                           │
                                                         GitHub Actions ───┘
                                                                           ▼
-                                                                  GitHub Pages
+                                                                   Cloudflare
 ```
 
 Every page is prerendered to static HTML at build time — which is what makes a
-GitHub Pages deploy possible at all, since Pages serves files and nothing else.
+files-only deploy possible at all.
 
 `sync-content.mjs` fetches each tab by **gid** (`/export?format=csv&gid=<id>`),
 not by name through the gviz endpoint. gviz is more convenient to point at a
@@ -45,10 +45,10 @@ deleted and recreated, in which case update it there.
 3. Publish:
 
    ```bash
-   gh workflow run deploy-pages.yml
+   gh workflow run deploy.yml
    ```
 
-   It also runs on every push to `main`, and daily at 20:17 UTC (4:17am PHT).
+   It also runs on every push to `main`, and every three hours.
 
 To pull Sheet edits into the repo locally:
 
@@ -154,6 +154,25 @@ Rules the motion follows:
 
 ## Deployment
 
-[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)
-builds and publishes to Pages. It needs **no secrets**. One optional repository
+The source lives here on GitHub; Cloudflare hosts the result. Three Workers
+answer for the domain:
+
+| Worker | Address | Config |
+| --- | --- | --- |
+| `celadon-site` | `ateneoceladon.com` | `worker/site.wrangler.jsonc` |
+| `celadon-internal-gate` | `/internal`, `pm.` and `www.` | `worker/wrangler.jsonc` |
+| `celadon-pm-toolkit` | none, only through the gate | repo `celadon-pm-toolkit` |
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publishes the
+first two. It needs one repository **secret**, `CLOUDFLARE_API_TOKEN`: create it
+in Cloudflare under **My Profile → API Tokens** with the *Edit Cloudflare
+Workers* template, limited to this account and `ateneoceladon.com`. Without it
+the workflow builds, warns, and publishes nothing. One optional repository
 *variable*, `CONTENT_SHEET_ID`, turns on the Sheet refresh (see above).
+
+To publish from your own machine (after `npx wrangler login` in `worker/`):
+
+```bash
+npm run deploy:site
+npm run deploy:portal
+```

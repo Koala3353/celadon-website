@@ -3,8 +3,8 @@ import type { ComponentProps } from "react";
 
 const isPortalPath = (href: string) => href === "/internal" || href.startsWith("/internal/");
 
-// The public site and the portal are separate deployments (GitHub Pages and
-// the Cloudflare Worker), so moving between them has to be a real page load:
+// The public site and the portal are separate deployments (two Cloudflare
+// Workers), so moving between them has to be a real page load:
 // the client router can't fetch one half's page data from the other.
 const BUILT_FOR_PORTAL = process.env.NEXT_PUBLIC_SITE_TARGET === "portal";
 
