@@ -7,11 +7,16 @@ import { build } from "esbuild";
 
 const SECRET = "test-only-secret";
 const MEMBER = "member@student.ateneo.edu";
-let worker;
+let worker, SignIn;
 
 before(async () => {
-  const out = await build({ entryPoints: ["src/index.ts"], bundle: true, format: "esm", write: false });
-  worker = (await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`)).default;
+  // Node has no "cloudflare:workers", so stand in for the one class we use.
+  const runtime = { name: "runtime", setup(b) {
+    b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: "runtime", namespace: "stub" }));
+    b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export class WorkerEntrypoint { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }" }));
+  } };
+  const out = await build({ entryPoints: ["src/index.ts"], bundle: true, format: "esm", write: false, plugins: [runtime] });
+  ({ default: worker, SignIn } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`));
   globalThis.fetch = async () => { throw new Error("no network in these tests"); };
 });
 
@@ -98,7 +103,8 @@ test("sign-in only ever returns to a gated page", async () => {
   };
   assert.equal(await returnTo("/internal/workshops/"), "/internal/workshops/");
   assert.equal(await returnTo(`${TOOLKIT}/guide/`), `${TOOLKIT}/guide/`);
-  for (const bad of ["https://evil.example/", "//evil.example", "https://pm.ateneoceladon.com.evil.example/", "javascript:alert(1)", "http://pm.ateneoceladon.com/"]) {
+  assert.equal(await returnTo("https://url.ateneoceladon.com/?signedin=1"), "https://url.ateneoceladon.com/?signedin=1");
+  for (const bad of ["https://evil.example/", "//evil.example", "https://pm.ateneoceladon.com.evil.example/", "javascript:alert(1)", "http://pm.ateneoceladon.com/", "http://url.ateneoceladon.com/", "https://url.ateneoceladon.com.evil.example/", "https://x@url.ateneoceladon.com/", "https://url.ateneoceladon.com:8443/"]) {
     assert.equal(await returnTo(bad), "/internal/", bad);
   }
 });
@@ -114,4 +120,24 @@ test("www goes to the same page without www", async () => {
     assert.equal(res.status, 301);
     assert.equal(res.headers.get("Location"), PORTAL + p);
   }
+});
+
+test("a cancelled sign-in goes back to the site it started from", async () => {
+  for (const [from, to] of [["/internal/workshops/", "/internal/"], [`${TOOLKIT}/guide/`, `${TOOLKIT}/`], ["https://url.ateneoceladon.com/?signedin=1", "https://url.ateneoceladon.com/"]]) {
+    const res = await get(`${PORTAL}/internal/__auth/callback?error=access_denied&state=n.${b64(from)}`);
+    assert.equal(res.headers.get("Location"), `${to}?notice=error`);
+  }
+});
+
+test("other Workers can ask who is signed in, members only", async () => {
+  const who = (header) => new SignIn({}, env).whoami(header);
+  assert.deepEqual(await who(cookie("Member@Student.Ateneo.edu")), { email: MEMBER });
+  assert.deepEqual(await who(`celadon_session=junk; ${cookie(MEMBER)}`), { email: MEMBER });
+  for (const bad of ["", "celadon_session=%E0%A4%A", cookie("someone@student.ateneo.edu"), cookie(MEMBER, { ttl: -10 }), cookie(MEMBER, { secret: "wrong" })]) {
+    assert.equal(await who(bad), null);
+  }
+  const ask = new SignIn({}, env);
+  assert.equal(await ask.isMember(MEMBER), true);
+  assert.equal(await ask.isMember("someone@student.ateneo.edu"), false);
+  assert.equal(await ask.isMember("someone@gmail.com"), false);
 });

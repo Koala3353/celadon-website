@@ -1,3 +1,4 @@
+import { WorkerEntrypoint } from "cloudflare:workers";
 import { base64UrlEncodeString, base64UrlDecodeString, verifyGoogleIdToken } from "./crypto";
 import { parseCookies, cookieValues, setCookie, clearCookie, createSessionToken, verifySessionToken } from "./session";
 import { signInPage, type GateSite } from "./pages";
@@ -36,6 +37,10 @@ const NONCE_TTL_SECONDS = 600; // Just long enough to complete the Google redire
 const MAIN_ORIGIN = "https://ateneoceladon.com";
 const TOOLKIT_HOST = "pm.ateneoceladon.com";
 const WWW_HOST = "www.ateneoceladon.com";
+// The link shortener's dashboard: its own Worker, which asks this one who is
+// signed in (see SignIn below) and shows its own sign-in screen.
+const LINKS_HOST = "url.ateneoceladon.com";
+const RETURN_HOSTS = new Set([TOOLKIT_HOST, LINKS_HOST]);
 const COOKIE_DOMAIN = "ateneoceladon.com";
 
 function isAllowedDomain(email: string, env: Env): boolean {
@@ -72,14 +77,14 @@ async function isAuthorized(email: string, env: Env): Promise<boolean> {
 }
 
 // Only ever redirect back into a gated place we own — the /internal path on
-// this domain, or a page on the PM Toolkit — since a returnTo taken straight
+// this domain, the PM Toolkit or the links dashboard — since a returnTo taken straight
 // from a query param would otherwise be an open redirect.
 function safeReturnTo(value: string | null): string {
   if (value && value.startsWith(GATE_PATH_PREFIX) && !value.startsWith("//")) return value;
   if (value) {
     try {
       const u = new URL(value);
-      if (u.protocol === "https:" && u.hostname === TOOLKIT_HOST && !u.username && !u.password) {
+      if (u.protocol === "https:" && RETURN_HOSTS.has(u.hostname) && !u.username && !u.password && !u.port) {
         return u.toString();
       }
     } catch {
@@ -89,16 +94,36 @@ function safeReturnTo(value: string | null): string {
   return `${GATE_PATH_PREFIX}/`;
 }
 
-function isToolkitUrl(value: string): boolean {
-  return value.startsWith(`https://${TOOLKIT_HOST}/`);
+// Where a failed sign-in lands: the front page of the site it started from.
+function signInScreen(returnTo: string): string {
+  return returnTo.startsWith("https://") ? `${new URL(returnTo).origin}/` : `${GATE_PATH_PREFIX}/`;
 }
 
-async function sessionEmail(request: Request, env: Env): Promise<string | null> {
-  for (const token of cookieValues(request.headers.get("Cookie") ?? "", SESSION_COOKIE)) {
+async function emailFromCookies(cookieHeader: string, env: Env): Promise<string | null> {
+  for (const token of cookieValues(cookieHeader, SESSION_COOKIE)) {
     const session = await verifySessionToken(token, env.COOKIE_SECRET);
     if (session && (await isAuthorized(session.email, env))) return session.email;
   }
   return null;
+}
+
+const sessionEmail = (request: Request, env: Env) => emailFromCookies(request.headers.get("Cookie") ?? "", env);
+
+/**
+ * Lets our other Workers ask who is signed in without holding the cookie
+ * secret or a copy of the member list. Reachable only through a service
+ * binding in this Cloudflare account, never from the internet.
+ */
+export class SignIn extends WorkerEntrypoint<Env> {
+  async whoami(cookieHeader: string): Promise<{ email: string } | null> {
+    const email = await emailFromCookies(cookieHeader, this.env);
+    return email ? { email: email.toLowerCase() } : null;
+  }
+
+  /** Whether this address could sign in, for handing something to them. */
+  async isMember(email: string): Promise<boolean> {
+    return isAuthorized(email, this.env);
+  }
 }
 
 async function handleAuthStart(url: URL, env: Env): Promise<Response> {
@@ -120,15 +145,14 @@ async function handleAuthStart(url: URL, env: Env): Promise<Response> {
 }
 
 async function handleCallback(request: Request, url: URL, env: Env): Promise<Response> {
-  // Set once the state is decoded, so a failure sends a PM Toolkit visitor
-  // back to the toolkit's sign-in screen rather than the portal's.
+  // Set once the state is decoded, so a failure sends a visitor back to the
+  // sign-in screen they came from.
   let bounceTarget = `${GATE_PATH_PREFIX}/`;
   const bounceBack = (notice: "denied" | "error") =>
     new Response(null, {
       status: 302,
       headers: (() => {
-        const target = isToolkitUrl(bounceTarget) ? `https://${TOOLKIT_HOST}/` : `${GATE_PATH_PREFIX}/`;
-        const h = new Headers({ Location: `${target}?notice=${notice}` });
+        const h = new Headers({ Location: `${signInScreen(bounceTarget)}?notice=${notice}` });
         h.append("Set-Cookie", clearCookie(NONCE_COOKIE));
         return h;
       })(),
@@ -180,7 +204,7 @@ async function handleCallback(request: Request, url: URL, env: Env): Promise<Res
   const token = await createSessionToken(claims.email, env.COOKIE_SECRET, SESSION_TTL_SECONDS);
   const headers = new Headers({ Location: returnTo });
   headers.append("Set-Cookie", clearCookie(NONCE_COOKIE));
-  // Parent-domain cookie so the same sign-in is valid on pm.ateneoceladon.com.
+  // Parent-domain cookie so the same sign-in is valid on the pm. and url. subdomains.
   headers.append("Set-Cookie", setCookie(SESSION_COOKIE, token, SESSION_TTL_SECONDS, COOKIE_DOMAIN));
   return new Response(null, { status: 302, headers });
 }
