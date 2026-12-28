@@ -101,7 +101,7 @@ export default function MandopopProjectPage() {
 
   return (
     <div
-      className={merriweather.className}
+      className={`page-detail ${merriweather.className}`}
       style={
         {
           // Shared components read these: the floating button and the
@@ -142,7 +142,7 @@ export default function MandopopProjectPage() {
       {/* What is Mandopop? */}
       <Band tone="white">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
             <div className="flex flex-col gap-4 text-left">
               <Heading>What is Mandopop? 🎶</Heading>
               <RichParagraphs
@@ -178,7 +178,7 @@ export default function MandopopProjectPage() {
       {/* Dear Applicant */}
       <Band tone="tint">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-5xl flex-col gap-6 text-left">
+          <Reveal className="split split-gap text-left">
             <Heading>Dear Applicant,</Heading>
             <div className="grid gap-8 md:grid-cols-[1fr_1.3fr] md:items-start md:gap-10">
               <Photo
@@ -209,7 +209,7 @@ export default function MandopopProjectPage() {
       {/* Our Vision */}
       <Band tone="white">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
             <div className="flex flex-col gap-4 text-left">
               <Heading>Our Vision: {project.visionHeading} 💿</Heading>
               <RichParagraphs
@@ -230,11 +230,11 @@ export default function MandopopProjectPage() {
 
       {/* What's in Store This Year? */}
       <Band tone="tint">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-4xl text-left">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>What&rsquo;s in Store This Year? ✨</Heading>
           </Reveal>
-          <Reveal stagger={60} className="mx-auto mt-8 grid w-full max-w-4xl gap-4 sm:grid-cols-2">
+          <Reveal stagger={60} className="mt-8 grid w-full gap-4 sm:grid-cols-2">
             {project.whatsInStore.map((item) => (
               <div
                 key={item.title}
@@ -255,7 +255,7 @@ export default function MandopopProjectPage() {
       {/* Who Are We Looking For? */}
       <Band tone="white">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-2xl flex-col gap-4 text-left">
+          <Reveal className="split split-gap text-left">
             <Heading>Who Are We Looking For? 🎧</Heading>
             <p className="prose-body opacity-90" data-reveal>
               We&rsquo;re looking for Celadon members who:
@@ -281,14 +281,14 @@ export default function MandopopProjectPage() {
 
       {/* Estimated Project Timeline */}
       <Band tone="tint">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>Estimated Project Timeline 🗓️</Heading>
             <p className="prose-body mt-3 italic opacity-90" data-reveal>
               {project.timelineNote}
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-8 w-full max-w-3xl">
+          <Reveal className="mt-8 w-full">
             <Timeline
               items={project.timeline.map((row) => ({
                 date: row.period,
@@ -302,8 +302,8 @@ export default function MandopopProjectPage() {
 
       {/* Find Your Place Behind the Music */}
       <Band tone="white">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>Find Your Place Behind the Music 🎤</Heading>
             <div className="mt-6">
               <Photo
@@ -330,7 +330,7 @@ export default function MandopopProjectPage() {
               </a>
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-8 w-full max-w-3xl">
+          <Reveal className="mt-8 w-full">
             <ListAccordion groups={project.committees} />
           </Reveal>
         </Container>
@@ -339,7 +339,7 @@ export default function MandopopProjectPage() {
       {/* Additional Requirements */}
       <Band tone="tint">
         <Container>
-          <Reveal className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-left">
+          <Reveal className="split split-gap text-left">
             <Heading>Additional Requirements 🎨</Heading>
             <RichParagraphs
               paragraphs={project.requirementsIntro}
@@ -382,7 +382,7 @@ export default function MandopopProjectPage() {
       {/* FAQs */}
       <Band tone="white">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading>FAQs 💬</Heading>
             <ProjectFaqs faqs={project.faqs} />
           </Reveal>
@@ -394,7 +394,7 @@ export default function MandopopProjectPage() {
           any tint here would meet it with a hard edge. */}
       <Band tone="white" className="pb-14 sm:pb-20">
         <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+          <Reveal className="split text-left">
             <Heading>Contact Us! 📮</Heading>
             <p className="prose-body mt-3" data-reveal>
               {project.contactsIntro}

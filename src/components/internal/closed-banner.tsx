@@ -17,7 +17,7 @@ export function ClosedBanner({ children }: { children: React.ReactNode }) {
     <div
       role="status"
       style={{ zIndex: "calc(var(--z-nav) - 1)" }}
-      className="fixed inset-x-0 top-16 border-b border-navy/10 bg-navy/[0.06] backdrop-blur-md sm:top-[4.5rem]"
+      className="fixed inset-x-0 top-(--header) border-b border-navy/10 bg-white/85 backdrop-blur-md"
     >
       <p className="prose-body px-4 py-2 text-center text-xs text-muted-foreground sm:px-6 sm:text-sm">
         {children}

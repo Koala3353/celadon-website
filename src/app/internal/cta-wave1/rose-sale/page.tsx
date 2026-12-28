@@ -84,7 +84,7 @@ export default function RoseSaleProjectPage() {
 
   return (
     <div
-      className={cn(playfairDisplay.variable, lato.variable, dmSans.variable)}
+      className={cn("page-detail", playfairDisplay.variable, lato.variable, dmSans.variable)}
       style={
         {
           "--dept-accent": project.accent.base,
@@ -127,9 +127,9 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* Letter from the PMs */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[1fr_1.3fr] md:items-start">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1fr_1.3fr] md:items-start">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[var(--shadow-md)]" data-reveal>
               <Image src={asset("/internal/cta-wave1/rs-letter.webp")} alt="Members browsing bouquets at a past Rose Sale" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
             </div>
@@ -153,9 +153,9 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* What is Rose Sale? + Vision */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
             <div className="flex flex-col gap-4 text-left [font-family:var(--font-rs-dmsans)]">
               <Heading>{project.whatIsIt.heading}</Heading>
               <p className="prose-body -mt-2 flex items-center gap-1.5 text-sm font-bold [color:#783F1A]" data-reveal>
@@ -174,7 +174,7 @@ export default function RoseSaleProjectPage() {
             />
           </Reveal>
 
-          <Reveal className="mx-auto mt-10 grid w-full max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-start md:gap-10">
+          <Reveal className="mt-16 grid w-full gap-8 md:grid-cols-[1fr_1.2fr] md:items-start md:gap-10">
             <div className="relative hidden aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[var(--shadow-md)] md:block" data-reveal>
               <Image src={asset("/internal/cta-wave1/rs-vision.webp")} alt="Core team members arranging flowers at a past Rose Sale" fill sizes="40vw" className="object-cover" />
             </div>
@@ -192,14 +192,14 @@ export default function RoseSaleProjectPage() {
 
       {/* Testimonies */}
       {project.testimonials && (
-        <section className="bg-white py-8 sm:py-10">
-          <Container>
-            <Reveal className="mx-auto w-full max-w-3xl text-left">
+        <section className="bg-white band-y">
+          <Container className="duo">
+            <Reveal className="w-full text-left">
               <Heading color="#783F1A">💬 Testimonies</Heading>
             </Reveal>
             <Reveal
               stagger={70}
-              className="mx-auto mt-10 flex w-full max-w-2xl flex-col gap-10 [font-family:var(--font-rs-lato)]"
+              className="mt-10 flex w-full flex-col gap-10 [font-family:var(--font-rs-lato)]"
             >
               {project.testimonials.map((t) => (
                 <TestimonialCard
@@ -216,9 +216,9 @@ export default function RoseSaleProjectPage() {
       )}
 
       {/* Who are we looking for? */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[1fr_1fr] md:items-center">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1fr_1fr] md:items-center">
             <div className="text-left [font-family:var(--font-rs-lato)]">
               <Heading>🕵️‍♀️ Who are we looking for?</Heading>
               <ul className="mt-4 flex flex-col gap-2">
@@ -238,12 +238,12 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* Timeline */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading color="#783F1A">📌 Project Timeline</Heading>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             {/* Scoped to just the timeline — a softer mauve instead of the
                 page's own magenta-pink accent for its untagged dots/line/
                 date text, without touching that accent anywhere else on
@@ -259,24 +259,24 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* Core Team Committees */}
-      <section className="bg-dept-tint py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-dept-tint band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading color="#783F1A">👥 Core Team Committees</Heading>
             <p className="prose-body mt-3 text-muted-foreground" data-reveal>
               Open a committee to see its competencies and deliverables.
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl [font-family:var(--font-rs-lato)]">
+          <Reveal className="mt-10 w-full [font-family:var(--font-rs-lato)]">
             <ListAccordion groups={project.committees} />
           </Reveal>
         </Container>
       </section>
 
       {/* What We're Bringing this Year! */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left [font-family:var(--font-rs-lato)]">
+          <Reveal className="split text-left [font-family:var(--font-rs-lato)]">
             <Heading color="#783F1A">🎁 What We&rsquo;re Bringing this Year!</Heading>
             <div className="mt-6 overflow-hidden rounded-2xl shadow-[var(--shadow-md)]" data-reveal>
               <Image
@@ -320,9 +320,9 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* FAQs */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl [font-family:var(--font-rs-lato)]">
+          <Reveal className="split [font-family:var(--font-rs-lato)]">
             <Heading color="#783F1A">❓ FAQs</Heading>
             <div className="mt-6 flex flex-col gap-6">
               {project.faqs.map((faq) => (
@@ -341,9 +341,9 @@ export default function RoseSaleProjectPage() {
       </section>
 
       {/* Flat white — last section, footer sits directly below. */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+          <Reveal className="split text-left">
             <Heading>✉️ Contact us!</Heading>
             {/* RS's own doc pairs its two PMs under one shared candid photo
                 and caption rather than individual headshots — reproduced

@@ -113,7 +113,7 @@ export default function SpringFilmFestivalProjectPage() {
 
   return (
     <div
-      className={cn(lora.variable, ebGaramond.variable, dancingScript.variable)}
+      className={cn("page-detail", lora.variable, ebGaramond.variable, dancingScript.variable)}
       style={
         {
           "--dept-accent": project.accent.base,
@@ -156,9 +156,9 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* Letter from the PMs */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[1fr_1.3fr] md:items-start">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1fr_1.3fr] md:items-start">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[var(--shadow-md)]" data-reveal>
               <Image
                 src={asset("/internal/cta-wave1/hub-sff-1.webp")}
@@ -195,9 +195,9 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* What is the Spring Film Festival? */}
-      <section className="bg-dept-tint py-8 sm:py-10">
+      <section className="bg-dept-tint band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-10">
             <div className="flex flex-col gap-4 text-left">
               <Heading>{project.whatIsIt.heading}</Heading>
               <RichParagraphs
@@ -213,7 +213,7 @@ export default function SpringFilmFestivalProjectPage() {
             />
           </Reveal>
 
-          <Reveal stagger={80} className="mx-auto mt-8 grid w-full max-w-5xl gap-6 sm:grid-cols-3">
+          <Reveal stagger={80} className="mt-16 grid w-full gap-6 sm:grid-cols-3">
             {EVENTS.map((event) => (
               <div key={event.label} data-reveal>
                 <p className="prose-body font-bold [font-family:var(--font-sff-heading)] [color:#ecbf58]">
@@ -233,7 +233,7 @@ export default function SpringFilmFestivalProjectPage() {
             ))}
           </Reveal>
 
-          <Reveal className="mx-auto mt-8 w-full max-w-5xl text-left">
+          <Reveal className="mt-16 w-full text-left">
             <RichParagraphs
               paragraphs={project.whatIsIt.body.slice(-1)}
               className="flex flex-col gap-4"
@@ -244,9 +244,9 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* Vision & Thrust */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-start md:gap-10">
+          <Reveal className="grid w-full gap-8 md:grid-cols-[1fr_1.2fr] md:items-start md:gap-10">
             <div className="relative hidden aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[var(--shadow-md)] md:block" data-reveal>
               <Image
                 src={asset("/internal/cta-wave1/hub-sff-4.webp")}
@@ -269,18 +269,18 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* Timeline */}
-      <section className="bg-white py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-2xl text-left">
+      <section className="bg-white band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>📌 Project Timeline</Heading>
             <p className="prose-body mt-3 font-bold text-dept-ink" data-reveal>
               Project Planning, Execution, and Evaluation
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             <Timeline items={project.timeline} columns={2} />
           </Reveal>
-          <Reveal className="mx-auto mt-4 w-full max-w-3xl text-left">
+          <Reveal className="mt-4 w-full text-left">
             <p className="prose-body text-sm italic text-muted-foreground" data-reveal>
               * All dates are tentative and are subject to change.
             </p>
@@ -289,9 +289,9 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* Committees */}
-      <section className="bg-dept-tint py-8 sm:py-10">
-        <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+      <section className="bg-dept-tint band-y">
+        <Container className="duo">
+          <Reveal className="w-full text-left">
             <Heading>👥 Core Team Committees</Heading>
             <p className="prose-body mt-3 text-muted-foreground" data-reveal>
               The seven committees of the Spring Film Festival make up the different teams that help the
@@ -300,16 +300,16 @@ export default function SpringFilmFestivalProjectPage() {
               each committee.
             </p>
           </Reveal>
-          <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+          <Reveal className="mt-10 w-full">
             <ListAccordion groups={project.committees} />
           </Reveal>
         </Container>
       </section>
 
       {/* FAQs */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl">
+          <Reveal className="split">
             <Heading>❓ FAQs</Heading>
             <p className="prose-body mt-4 font-bold text-dept-ink" data-reveal>
               Application-Related Questions
@@ -346,9 +346,9 @@ export default function SpringFilmFestivalProjectPage() {
       </section>
 
       {/* Flat white — last section, footer sits directly below. */}
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl text-left">
+          <Reveal className="split text-left">
             <Heading color="#970708">✉️ Contact Us</Heading>
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
               {project.contacts.map((contact) => (

@@ -72,7 +72,7 @@ function WorkshopBrick({ workshop }: { workshop: Workshop }) {
   const color = getWorkshopDepartment(workshop)?.accent.base ?? "var(--lego-blue)";
 
   return (
-    <article id={workshop.slug} className="scroll-mt-28" data-reveal>
+    <article id={workshop.slug} className="scroll-mt-28">
       {/* Hover lives on this inner wrapper, not the <article>: the scroll
           reveal leaves an inline transform on the article that would
           override any hover transform there. The brick lifts off the
@@ -93,21 +93,21 @@ function WorkshopBrick({ workshop }: { workshop: Workshop }) {
           className="rounded-[1.75rem] p-1.5 shadow-[0_6px_0_rgba(0,0,0,0.08)] transition-shadow duration-300 ease-[var(--ease-out)] group-hover/brick:shadow-[0_12px_0_rgba(0,0,0,0.1),0_28px_40px_-16px_rgba(0,40,90,0.35)]"
           style={{ backgroundColor: color }}
         >
-          <div className="grid gap-6 rounded-[1.375rem] bg-white p-5 sm:p-7 md:grid-cols-[13rem_1fr] md:gap-8">
+          <div className="brick">
             <a
               href={asset(workshop.poster.src)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open the ${workshop.title} poster`}
-              className="group self-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-navy"
+              className="group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-navy"
             >
               <SkeletonImage
                 src={asset(workshop.poster.src)}
                 alt={`Poster for the ${workshop.title}`}
                 width={workshop.poster.width}
                 height={workshop.poster.height}
-                sizes="(min-width: 768px) 13rem, 11rem"
-                containerClassName="mx-auto w-44 rounded-xl shadow-[var(--shadow-md)] ring-1 ring-black/5 transition-transform duration-300 ease-[var(--ease-out)] group-hover:-rotate-1 group-hover:scale-[1.02] md:w-full"
+                sizes="(min-width: 860px) 28rem, 90vw"
+                containerClassName="w-full rounded-xl shadow-[var(--shadow-md)] ring-1 ring-black/5 transition-transform duration-300 ease-[var(--ease-out)] group-hover:-rotate-1 group-hover:scale-[1.02]"
                 className="h-auto w-full"
               />
             </a>
@@ -115,7 +115,7 @@ function WorkshopBrick({ workshop }: { workshop: Workshop }) {
             <div className="flex min-w-0 flex-col gap-5">
               <div className="flex flex-col gap-2.5">
                 <DepartmentTag workshop={workshop} />
-                <h2 className="sky-display text-2xl font-semibold leading-tight text-sky-navy sm:text-3xl">
+                <h2 className="sky-display font-semibold text-sky-navy">
                   {workshop.title}
                 </h2>
                 <p className="text-sm font-bold text-sky-navy/70">
@@ -198,7 +198,7 @@ export default function WorkshopsPage() {
           on phones; from md up a separate wide banner, so the header doesn't
           fill the whole screen on wide displays. */}
       <h1 className="sr-only">Celadon Workshops</h1>
-      <section className="bg-lego-blue">
+      <section className="cover bg-lego-blue">
         <picture>
           <source media="(min-width: 768px)" srcSet={desktopHeader} width={1534} height={344} />
           {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
@@ -206,9 +206,9 @@ export default function WorkshopsPage() {
         </picture>
       </section>
 
-      <section className="lego-baseplate py-14 sm:py-20">
+      <section className="sheet band-y lego-baseplate">
         <Container>
-          <Reveal className="mx-auto max-w-2xl text-center">
+          <Reveal className="mx-auto max-w-4xl text-center">
             <p
               className="sky-display eyebrow inline-block rounded-full bg-lego-yellow px-4 py-1.5 text-sky-navy"
               data-reveal
@@ -216,18 +216,18 @@ export default function WorkshopsPage() {
               Workshop Library
             </p>
             <h2
-              className="sky-display mt-4 text-3xl font-semibold text-sky-navy sm:text-5xl"
+              className="sky-display mt-4 font-semibold text-sky-navy"
               data-reveal
             >
               Welcome to Celadon&rsquo;s workshop library!
             </h2>
           </Reveal>
 
-          <Reveal stagger={80} className="mx-auto mt-12 flex w-full max-w-4xl flex-col gap-10">
+          <div className="bricks">
             {workshops.map((workshop) => (
               <WorkshopBrick key={workshop.slug} workshop={workshop} />
             ))}
-          </Reveal>
+          </div>
         </Container>
       </section>
     </>

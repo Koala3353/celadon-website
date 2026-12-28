@@ -65,12 +65,12 @@ export default function DeptAppsHubPage() {
       {/* One continuous ambient wash for the whole page body — sections
           below are spacing and content only, never a new flat background,
           so nothing reads as a stitched-together band. */}
-      <div className="sky-tint-field flex flex-col gap-14 pt-14 sm:gap-20 sm:pt-20">
+      <div className="sheet sky-tint-field flex flex-col gap-16 pt-14 sm:gap-28 sm:pt-20">
         <section>
           <Container>
             <Reveal>
               <Card
-                className="mx-auto w-full max-w-4xl bg-sky-peach/25 ring-sky-navy/10"
+                className="w-full bg-sky-peach/25 ring-sky-navy/10"
                 innerClassName="flex flex-col items-center gap-6 p-8 text-center md:flex-row md:gap-10 md:p-10 md:text-left"
                 data-reveal
               >
@@ -101,10 +101,10 @@ export default function DeptAppsHubPage() {
 
         <section>
           <Container>
-            <Reveal className="mx-auto w-full max-w-5xl">
+            <Reveal>
               <SectionHeading size="lg">Meet the Departments!</SectionHeading>
             </Reveal>
-            <Reveal stagger={60} className="mx-auto mt-10 grid w-full max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Reveal stagger={60} className="mosaic">
               {DEPARTMENTS.map((dept) => (
                 <DepartmentCard key={dept.slug} dept={dept} />
               ))}
@@ -114,7 +114,7 @@ export default function DeptAppsHubPage() {
 
         <section>
           <Container>
-            <Reveal className="mx-auto grid w-full max-w-6xl gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-16">
+            <Reveal className="grid w-full gap-10 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-16">
               <PhotoCarousel
                 photos={deputyCarouselPhotos}
                 alt="Celadon departments"
@@ -137,7 +137,7 @@ export default function DeptAppsHubPage() {
                 are "Trainees", OSR's are "Junior Analysts", etc.) — spelled
                 out here so that isn't a surprise once someone lands on a
                 specific department's page. */}
-            <Reveal className="mx-auto mt-10 w-full max-w-3xl">
+            <Reveal className="mt-12 w-full">
               <div
                 className="overflow-x-auto rounded-2xl ring-1 ring-sky-navy/10"
                 data-reveal
@@ -174,10 +174,10 @@ export default function DeptAppsHubPage() {
             into half of a two-column grid alongside "How to apply". */}
         <section>
           <Container>
-            <Reveal className="mx-auto w-full max-w-4xl text-center">
+            <Reveal>
               <SectionHeading>Timeline</SectionHeading>
             </Reveal>
-            <Reveal className="mx-auto mt-10 w-full max-w-4xl">
+            <Reveal className="mt-8 w-full">
               <TimelineFlow items={HUB_TIMELINE} />
             </Reveal>
           </Container>
@@ -186,11 +186,11 @@ export default function DeptAppsHubPage() {
         {/* Also its own section — six steps plus several inline notes is a
             lot of content to balance against Timeline's three short dates in
             a shared row, and it was getting cramped into half the width. */}
-        <section className="bg-sky-teal/20 py-12 sm:py-16">
+        <section className="bg-sky-teal/20 band-y">
           <Container>
-            <Reveal className="mx-auto w-full max-w-2xl" data-reveal>
+            <Reveal className="split" data-reveal>
               <SectionHeading>How to apply</SectionHeading>
-              <ol className="prose-body mt-6 flex flex-col gap-4 text-sky-navy/80">
+              <ol className="steps prose-body flex flex-col text-sky-navy/80">
                 <li className="flex gap-2.5">
                   <span className="font-bold text-sky-navy">1.</span>
                   <span>
@@ -267,7 +267,7 @@ export default function DeptAppsHubPage() {
 
         <section>
           <Container>
-            <Reveal className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 md:flex-row md:items-center md:gap-10">
+            <Reveal className="flex w-full flex-col items-center gap-8 md:flex-row md:items-center md:gap-10">
               <div className="flex flex-1 flex-col gap-6">
                 <h2 className="sky-display text-2xl font-semibold text-sky-navy sm:text-3xl">FAQs</h2>
                 <div className="flex flex-col gap-4">
@@ -300,7 +300,7 @@ export default function DeptAppsHubPage() {
             gap, right where the footer art needs to fade in cleanly. */}
         <section className="bg-white pb-14 sm:pb-20">
           <Container>
-            <Reveal className="mx-auto w-full max-w-5xl overflow-hidden rounded-[1.75rem] bg-sky-navy shadow-[var(--shadow-lg)]">
+            <Reveal className="w-full overflow-hidden rounded-[1.75rem] bg-sky-navy shadow-[var(--shadow-lg)]">
               <div className="relative">
                 <div className="relative p-8 sm:p-12" data-reveal>
                   <SectionHeading tone="white" size="lg">Testimonials</SectionHeading>

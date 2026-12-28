@@ -121,6 +121,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
 
   return (
     <div
+      className="page-detail"
       style={
         {
           "--dept-accent": dept.accent.base,
@@ -132,7 +133,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       <DeptHero dept={dept} />
 
       {hasIntro && (
-        <section className={cn("relative overflow-x-hidden py-8 sm:py-10", nextBand())}>
+        <section className={cn("relative overflow-x-clip band-y", nextBand())}>
           <Image
             src={asset("/internal/motif-crane-real.webp")}
             alt=""
@@ -144,7 +145,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           />
           <Container className="relative flex flex-col gap-10 sm:gap-14">
           {dept.photos.length > 0 && dept.visionThrust ? (
-            <Reveal className="mx-auto grid w-full max-w-5xl gap-10 md:grid-cols-2 md:items-start">
+            <Reveal className="grid w-full gap-10 md:grid-cols-2 md:items-start">
               <PhotoCarousel
                 photos={dept.photos.map((src) => asset(src))}
                 alt={`${dept.name} deputy pool`}
@@ -188,7 +189,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           )}
 
           {dept.roles && dept.roles.length > 0 && (
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>Available Positions</Heading>
               <div className="mt-6" data-reveal>
                 <RoleAccordion roles={dept.roles} />
@@ -197,7 +198,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           )}
 
           {dept.whatToExpect && (
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>What can you expect?</Heading>
               <p className="prose-body mt-4 text-muted-foreground" data-reveal>
                 {dept.whatToExpect}
@@ -209,7 +210,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {hasSections && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container className="flex flex-col gap-10 sm:gap-14">
           {soloSections.map((section) => {
             const hasMedia = Boolean(section.image || section.images);
@@ -281,7 +282,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
               </div>
             );
             const textBlock = (
-              <div className="flex flex-col gap-4">
+              <div className={hasMedia ? "flex flex-col gap-4" : "split"}>
                 <Heading normalCase={section.normalCaseHeading}>{section.heading}</Heading>
                 {section.richText ? (
                   <RichParagraphs
@@ -298,7 +299,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
             return (
               <Reveal
                 key={section.heading}
-                className={cn("mx-auto w-full", hasMedia || section.groupsAsCards ? "max-w-5xl" : "max-w-3xl")}
+                className="w-full"
               >
                 {stacked ? (
                   <div className="flex flex-col gap-8">
@@ -328,7 +329,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           })}
 
           {canPairTail && (
-            <Reveal className="mx-auto grid w-full max-w-5xl gap-10 sm:grid-cols-2">
+            <Reveal className="grid w-full gap-10 sm:grid-cols-2">
               {tailPair.map((section) => (
                 <div key={section.heading} data-reveal>
                   <Heading normalCase={section.normalCaseHeading}>{section.heading}</Heading>
@@ -349,9 +350,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {dept.techShowcase && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
-            <Reveal className="mx-auto w-full max-w-4xl">
+            <Reveal className="w-full">
               <div
                 className="rounded-[1.75rem] bg-white p-8 shadow-[var(--shadow-md)] ring-1 ring-inset ring-dept-accent/15 sm:p-10"
                 data-reveal
@@ -398,10 +399,10 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {hasTimelineGroup && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
           {dept.timeline && timelinePartner && (
-            <Reveal className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-2 lg:items-start">
+            <Reveal className="grid w-full gap-10 lg:grid-cols-2 lg:items-start">
               <div data-reveal>
                 <Heading>Timeline</Heading>
                 <div className="mt-6">
@@ -475,7 +476,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           )}
 
           {!timelinePartner && dept.committees && (
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>{dept.committeesHeading ?? "Committees"}</Heading>
               {dept.committeesIntro && (
                 <p className="prose-body mt-4 text-muted-foreground" data-reveal>
@@ -499,7 +500,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           )}
 
           {!timelinePartner && dept.timeline && (
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>Timeline</Heading>
               <div className="mt-6" data-reveal>
                 <Timeline items={dept.timeline} />
@@ -508,7 +509,7 @@ export function DepartmentPage({ dept }: { dept: Department }) {
           )}
 
           {!timelinePartner && dept.projects && (
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>Projects & Initiatives</Heading>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {dept.projects.map((p) => (
@@ -525,9 +526,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {dept.showApplicationInstructions && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>Application Instructions</Heading>
               <ol className="prose-body mt-6 flex flex-col gap-2.5 text-muted-foreground" data-reveal>
                 {APPLICATION_STEPS.map((step, i) => (
@@ -582,9 +583,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {hasTestimonials && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>Testimonials</Heading>
               <div className="mt-6 grid gap-8 sm:grid-cols-2">
                 {dept.testimonials.map((t) => (
@@ -603,9 +604,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {hasFaqs && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>FAQs</Heading>
               <div className="mt-6 flex flex-col gap-6">
                 {dept.faqs.map((faq) => (
@@ -621,9 +622,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
       )}
 
       {hasQaTestimonials && (
-        <section className={cn("py-8 sm:py-10", nextBand())}>
+        <section className={cn("band-y", nextBand())}>
           <Container>
-            <Reveal className="mx-auto w-full max-w-3xl">
+            <Reveal className="split">
               <Heading>FAQs &amp; Testimonials</Heading>
               <div className="mt-6 flex flex-col gap-8">
                 {dept.qaTestimonials?.map((qa) => (
@@ -648,9 +649,9 @@ export function DepartmentPage({ dept }: { dept: Department }) {
         </section>
       )}
 
-      <section className="bg-white py-8 sm:py-10">
+      <section className="bg-white band-y">
         <Container>
-          <Reveal className="mx-auto w-full max-w-3xl">
+          <Reveal className="split">
             <Heading>Contact Us!</Heading>
             <div className="mt-6 flex flex-col gap-8">
               {contactGroups.map((group, i) => (

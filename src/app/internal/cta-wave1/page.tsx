@@ -119,12 +119,12 @@ export default function CoreTeamApplicationsHubPage() {
 
       {/* One continuous ambient wash for the whole page body, same technique
           as the deputy hub — sections below are spacing and content only. */}
-      <div className="sky-tint-field flex flex-col gap-14 pt-14 sm:gap-20 sm:pt-20">
+      <div className="sheet sky-tint-field flex flex-col gap-16 pt-14 sm:gap-28 sm:pt-20">
         <section>
           <Container>
             <Reveal>
               <Card
-                className="mx-auto w-full max-w-4xl bg-sky-peach/25 ring-sky-navy/10"
+                className="w-full bg-sky-peach/25 ring-sky-navy/10"
                 innerClassName="flex flex-col items-center gap-6 p-8 text-center"
                 data-reveal
               >
@@ -144,10 +144,10 @@ export default function CoreTeamApplicationsHubPage() {
 
         <section>
           <Container>
-            <Reveal className="mx-auto w-full max-w-5xl">
+            <Reveal>
               <SectionHeading size="lg">Meet the Projects!</SectionHeading>
             </Reveal>
-            <Reveal stagger={60} className="mx-auto mt-10 grid w-full max-w-3xl gap-6 sm:grid-cols-2">
+            <Reveal stagger={60} className="mosaic">
               {CORE_TEAM_PROJECTS.map((project) => (
                 <ProjectCard key={project.slug} project={project} />
               ))}
@@ -156,18 +156,16 @@ export default function CoreTeamApplicationsHubPage() {
         </section>
 
         <section>
-          <Container>
-            <Reveal stagger={60}>
-              <PhotoScroller photos={GALLERY_PHOTOS} />
-            </Reveal>
-          </Container>
+          <Reveal stagger={60}>
+            <PhotoScroller photos={GALLERY_PHOTOS} />
+          </Reveal>
         </section>
 
         <section>
           <Container>
-            <Reveal className="mx-auto w-full max-w-3xl text-center">
+            <Reveal className="split">
               <SectionHeading>What is a Core Team?</SectionHeading>
-              <div className="mt-4 flex flex-col gap-3">
+              <div className="flex flex-col gap-4 text-lg sm:text-xl">
                 <p className="prose-body text-muted-foreground">
                   A Core Team in Celadon is the heart of every project, made up of passionate members who
                   bring ideas to life and make things happen.
@@ -183,20 +181,20 @@ export default function CoreTeamApplicationsHubPage() {
 
         <section>
           <Container>
-            <Reveal className="mx-auto w-full max-w-4xl text-center">
+            <Reveal>
               <SectionHeading>Timeline</SectionHeading>
             </Reveal>
-            <Reveal className="mx-auto mt-10 w-full max-w-4xl">
+            <Reveal className="mt-8 w-full">
               <TimelineFlow items={CTA_TIMELINE} />
             </Reveal>
           </Container>
         </section>
 
-        <section className="bg-sky-blue/20 py-12 sm:py-16">
+        <section className="bg-sky-blue/20 band-y">
           <Container>
-            <Reveal className="mx-auto w-full max-w-2xl" data-reveal>
+            <Reveal className="split" data-reveal>
               <SectionHeading>How to apply</SectionHeading>
-              <ol className="prose-body mt-6 flex flex-col gap-4 text-sky-navy/80">
+              <ol className="steps prose-body flex flex-col text-sky-navy/80">
                 <li className="flex gap-2.5">
                   <span className="font-bold text-sky-navy">1.</span>
                   <span>
@@ -256,8 +254,8 @@ export default function CoreTeamApplicationsHubPage() {
             fix as the deputy hub). */}
         <section className="bg-white pb-14 pt-8 sm:pb-20 sm:pt-10">
           <Container>
-            <Reveal className="mx-auto grid w-full max-w-5xl gap-x-10 gap-y-8 md:grid-cols-[1fr_auto] md:items-start">
-              <div className="w-full max-w-3xl">
+            <Reveal className="mx-auto grid w-full gap-x-16 gap-y-8 md:grid-cols-[1fr_auto] md:items-start">
+              <div className="w-full">
                 <SectionHeading>FAQs</SectionHeading>
                 <div className="mt-6 flex flex-col gap-4">
                   {CTA_FAQS.map((faq) => (
