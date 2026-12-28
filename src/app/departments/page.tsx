@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { asset } from "@/lib/asset";
+import { Fragment, type CSSProperties } from "react";
+import { Photo } from "@/components/site/photo";
+import { RiseWords } from "@/components/site/words";
 import { ayiFor } from "@/lib/ayi";
 import { copy, getDepartments } from "@/lib/content";
-import { Container } from "@/components/ui/container";
-import { PageHero } from "@/components/page-hero";
-import { PhotoCarousel } from "@/components/photo-carousel";
-import { Reveal } from "@/components/motion/reveal";
+import { photo } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Departments",
@@ -19,87 +17,73 @@ export default function DepartmentsPage() {
   const departments = getDepartments();
 
   return (
-    <>
-      <PageHero
-        eyebrow="The organization"
-        title={copy("departments_heading")}
-        description={copy("departments_body")}
-      />
-
-      {departments.map((department, i) => {
-        const ayi = ayiFor(department.slug);
-        // COMMPUB/EXREL/HR (even rows): carousel on the far left, text on the
-        // right. CUL/FIN/OSR (odd rows): mirrored. Ayi always sits in the
-        // middle column either way.
-        const flip = i % 2 === 1;
-        const tinted = i % 2 === 1;
-
-        const ayiEl = ayi && (
-          <div className="flex items-center justify-center self-center lg:col-start-2">
-            <Image
-              src={asset(ayi)}
-              alt={`Ayi in ${department.name} colours`}
-              width={700}
-              height={950}
-              data-reveal
-              className="h-44 w-auto"
-            />
-          </div>
-        );
-
-        const carouselEl = department.photos.length > 0 && (
-          <PhotoCarousel
-            photos={department.photos}
-            alt={`${department.name} department`}
-            data-reveal
-            className="aspect-video w-full rounded-2xl"
-          />
-        );
-
-        const textEl = (
-          <div className="flex flex-col gap-5">
-            <h2 className="display text-4xl text-navy" data-reveal>
-              {department.name}
-            </h2>
-            <p className="prose-body text-muted-foreground" data-reveal>
-              {department.overview}
-            </p>
-          </div>
-        );
-
-        return (
-          <Reveal
-            as="section"
-            key={department.slug}
-            className={
-              tinted
-                ? "scroll-mt-28 bg-navy/[0.035] py-16"
-                : "scroll-mt-28 py-16"
-            }
-          >
-            <Container>
-              <div
-                id={department.slug}
-                className="grid items-start gap-8 lg:grid-cols-[1fr_auto_1fr]"
-              >
-                {flip ? (
-                  <>
-                    {textEl}
-                    {ayiEl}
-                    {carouselEl}
-                  </>
-                ) : (
-                  <>
-                    {carouselEl}
-                    {ayiEl}
-                    {textEl}
-                  </>
+    <div className="site">
+      <section className="page-head dept-head field wrap">
+        <p className="label">The organization</p>
+        <h1 data-in>
+          <RiseWords text={copy("departments_heading")} />
+        </h1>
+        <p className="intro">{copy("departments_body")}</p>
+        <nav className="lineup" aria-label="Departments">
+          {departments.map((d, i) => {
+            const ayi = ayiFor(d.slug);
+            return (
+              <a key={d.slug} href={`#${d.slug}`} style={{ "--i": i } as CSSProperties}>
+                <span>{d.name}</span>
+                {ayi && (
+                  <Photo photo={photo(ayi)} alt="" sizes="(min-width: 760px) 15vw, 30vw" priority />
                 )}
-              </div>
-            </Container>
-          </Reveal>
-        );
-      })}
-    </>
+              </a>
+            );
+          })}
+        </nav>
+      </section>
+
+      <div className="depts wrap section" style={{ "--n": departments.length } as CSSProperties}>
+        {departments.map((d, i) => {
+          const ayi = ayiFor(d.slug);
+          return (
+            <Fragment key={d.slug}>
+              {/* Jump target: the card itself is sticky, so linking to it
+                  would do nothing once it's pinned. */}
+              <span className="dept-anchor" id={d.slug} />
+              <section
+                className={`dept card ${i % 2 ? "field" : "tint"}`}
+                aria-label={d.name}
+                style={{ "--i": i } as CSSProperties}
+              >
+                <div className="dept-text">
+                  <h2>{d.name}</h2>
+                  <p>{d.overview}</p>
+                  {ayi && (
+                    <Photo
+                      className="dept-ayi"
+                      photo={photo(ayi)}
+                      alt={`Ayi in ${d.name} colours`}
+                      sizes="220px"
+                      data-in=""
+                    />
+                  )}
+                </div>
+                <div className={`gallery gallery-${d.photos.length}`}>
+                  {d.photos.map((src, i) => (
+                    <Photo
+                      key={src}
+                      photo={photo(src)}
+                      alt={`${d.name} department — photo ${i + 1} of ${d.photos.length}`}
+                      sizes={
+                        i === 0
+                          ? "(min-width: 760px) 700px, 84vw"
+                          : "(min-width: 760px) 340px, 42vw"
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
+            </Fragment>
+          );
+        })}
+      </div>
+    </div>
   );
 }

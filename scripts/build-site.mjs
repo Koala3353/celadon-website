@@ -26,6 +26,11 @@ if (target !== "public" && target !== "portal") {
 }
 
 const OUT = path.join(ROOT, "out");
+if (target === "public") {
+  const photos = spawnSync("node", ["scripts/build-photos.mjs"], { cwd: ROOT, stdio: "inherit" });
+  if (photos.status !== 0) process.exit(photos.status ?? 1);
+}
+
 const run = spawnSync("npx", ["next", "build", "--webpack"], {
   cwd: ROOT,
   stdio: "inherit",

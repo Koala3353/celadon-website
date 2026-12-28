@@ -328,7 +328,7 @@ html {
   will-change: transform, opacity;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
