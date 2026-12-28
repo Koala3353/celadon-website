@@ -12,11 +12,15 @@ export interface Env {
   // via scripts/sync-members.mjs. Keyed by lowercased email; the value isn't
   // read, presence is all that matters.
   MEMBERS: KVNamespace;
+  // The portal's built files. GitHub Pages no longer has a copy.
+  ASSETS: Fetcher;
 }
 
 const GATE_PATH_PREFIX = "/internal";
 const AUTH_START_PATH = "/internal/__auth/start";
 const CALLBACK_PATH = "/internal/__auth/callback";
+// Art and type for the sign-in screen: the only files served signed out.
+const GATE_ASSETS_PREFIX = "/internal/__gate/";
 const SESSION_COOKIE = "celadon_session";
 const NONCE_COOKIE = "celadon_oauth_nonce";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30d — matches the "same browser, no repeat sign-in" behavior.
@@ -187,10 +191,13 @@ export default {
     if (url.pathname === CALLBACK_PATH) return handleCallback(request, url, env);
     if (url.pathname === AUTH_START_PATH) return handleAuthStart(url, env);
 
-    if (!url.pathname.startsWith(GATE_PATH_PREFIX)) {
-      // Route is scoped to the gate prefix, so this shouldn't happen — fail
-      // safe by passing it straight through rather than blocking it.
-      return fetch(request);
+    if (url.pathname.startsWith(GATE_ASSETS_PREFIX)) {
+      const file = await env.ASSETS.fetch(request);
+      const response = new Response(file.body, file);
+      response.headers.set("Cache-Control", "public, max-age=86400");
+      // The toolkit's sign-in screen loads the same font from its own host.
+      response.headers.set("Access-Control-Allow-Origin", "*");
+      return response;
     }
 
     // Re-check the allowlist on every request, not just at sign-in time — if
@@ -198,39 +205,63 @@ export default {
     // roster after they already have a session cookie, they lose access
     // immediately rather than keeping it until the cookie happens to expire.
     if (await sessionEmail(request, env)) {
-      return fetch(request);
+      const hashed = url.pathname.startsWith("/internal/_next/static/");
+      return privateResponse(
+        await env.ASSETS.fetch(request),
+        hashed ? "private, max-age=31536000, immutable" : "private, max-age=0, must-revalidate"
+      );
     }
 
     const startUrl = `${AUTH_START_PATH}?returnTo=${encodeURIComponent(url.pathname)}`;
-    return gatePage(url, startUrl, "portal");
+    return gateResponse(request, url, startUrl, "portal");
   },
 };
 
-function gatePage(url: URL, startUrl: string, site: GateSite): Response {
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+};
+
+/** Members-only content: never kept by a cache shared between visitors. */
+function privateResponse(upstream: Response, cacheControl: string): Response {
+  const response = new Response(upstream.body, upstream);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
+  response.headers.set("Cache-Control", cacheControl);
+  return response;
+}
+
+function gateResponse(request: Request, url: URL, startUrl: string, site: GateSite): Response {
+  const headers = new Headers({ ...SECURITY_HEADERS, "Cache-Control": "no-store" });
+
+  // A script, image or data request has no use for a sign-in page, and an
+  // HTML body there just surfaces as a confusing parse error.
+  const wantsPage = (request.headers.get("Accept") ?? "").includes("text/html");
+  if (!wantsPage) return new Response("Sign in to continue", { status: 401, headers });
+
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set(
+    "Content-Security-Policy",
+    `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src ${MAIN_ORIGIN} 'self'; font-src ${MAIN_ORIGIN} 'self'; base-uri 'none'; frame-ancestors 'none'`
+  );
   const notice = url.searchParams.get("notice");
-  return new Response(signInPage(startUrl, notice === "denied" || notice === "error" ? notice : null, site), {
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Robots-Tag": "noindex, nofollow",
-    },
-  });
+  return new Response(
+    signInPage(startUrl, notice === "denied" || notice === "error" ? notice : null, site),
+    { headers }
+  );
 }
 
 // Every path on pm.ateneoceladon.com is members-only, assets and the search
 // index included, so nothing from the toolkit is served before sign-in.
 async function handleToolkit(request: Request, url: URL, env: Env): Promise<Response> {
   if (await sessionEmail(request, env)) {
-    const upstream = await fetch(request);
-    const response = new Response(upstream.body, upstream);
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    // Gated pages must not be stored by shared caches between visitors.
-    response.headers.set("Cache-Control", "private, max-age=0, must-revalidate");
-    return response;
+    return privateResponse(await fetch(request), "private, max-age=0, must-revalidate");
   }
 
   const back = new URL(url.toString());
   back.searchParams.delete("notice");
   const startUrl = `${MAIN_ORIGIN}${AUTH_START_PATH}?returnTo=${encodeURIComponent(back.toString())}`;
-  return gatePage(url, startUrl, "toolkit");
+  return gateResponse(request, url, startUrl, "toolkit");
 }

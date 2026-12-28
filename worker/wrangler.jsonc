@@ -2,6 +2,10 @@
   "name": "celadon-internal-gate",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
+  // The portal's own files, built by `npm run build:portal` in the repo root.
+  // Every request runs the Worker first, so nothing here is reachable without
+  // passing the sign-in check in src/index.ts.
+  "assets": { "directory": "./portal", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
   "routes": [
     { "pattern": "ateneoceladon.com/internal*", "zone_name": "ateneoceladon.com" },
     // The whole PM Toolkit is members-only. pm.ateneoceladon.com must be a

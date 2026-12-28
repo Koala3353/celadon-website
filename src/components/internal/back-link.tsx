@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 
 /**
  * A pill that stays pinned to the viewport's top-left corner (below the

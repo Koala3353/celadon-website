@@ -117,6 +117,7 @@ export default function MandopopProjectPage() {
       {/* Header */}
       <section className="relative overflow-hidden" style={{ backgroundColor: NAVY_TINT }}>
         <ClosedBanner>Wave 2 Core Team Applications are now closed.</ClosedBanner>
+        <h1 className="sr-only">{project.name}</h1>
         <BackLink href="/internal/cta-wave2" label="All Projects" />
         <Reveal>
           <Image

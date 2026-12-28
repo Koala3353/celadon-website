@@ -124,6 +124,7 @@ export default function SpringFilmFestivalProjectPage() {
     >
       <section className="relative overflow-hidden bg-dept-tint text-dept-ink">
         <ClosedBanner>Wave 1 Core Team Applications are now closed.</ClosedBanner>
+        <h1 className="sr-only">{project.name}</h1>
         <BackLink href="/internal/cta-wave1" label="All Projects" />
 
         <div

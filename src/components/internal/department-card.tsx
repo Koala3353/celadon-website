@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { SkeletonImage } from "@/components/ui/skeleton-image";
 import { asset } from "@/lib/asset";
 import type { Department } from "@/lib/deputy-departments";

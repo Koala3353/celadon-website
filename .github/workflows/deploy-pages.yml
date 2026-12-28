@@ -68,6 +68,43 @@ jobs:
         with:
           path: out
 
+  # The members' portal is served by the Cloudflare Worker, not Pages (see
+  # worker/). Runs only once a CLOUDFLARE_API_TOKEN secret exists; until then,
+  # publish portal changes by hand with `npm run deploy:portal`.
+  portal:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            worker/package-lock.json
+
+      - run: npm ci && npm --prefix worker ci
+
+      - name: Test the sign-in gate
+        run: npm --prefix worker test
+
+      - name: Refresh content from Google Sheet
+        if: vars.CONTENT_SHEET_ID != ''
+        continue-on-error: true
+        env:
+          CONTENT_SHEET_ID: ${{ vars.CONTENT_SHEET_ID }}
+        run: npm run sync:content
+
+      - run: npm run build:portal
+
+      - name: Deploy the portal
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm --prefix worker run deploy
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
