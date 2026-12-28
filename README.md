@@ -159,7 +159,7 @@ answer for the domain:
 
 | Worker | Address | Config |
 | --- | --- | --- |
-| `celadon-site` | `ateneoceladon.com` | `worker/site.wrangler.jsonc` |
+| `celadon-site` | `ateneoceladon.com`, through the link shortener | `worker/site.wrangler.jsonc` |
 | `celadon-internal-gate` | `/internal`, `pm.` and `www.` | `worker/wrangler.jsonc` |
 | `celadon-pm-toolkit` | none, only through the gate | repo `celadon-pm-toolkit` |
 
