@@ -12,8 +12,10 @@ export interface Env {
   // via scripts/sync-members.mjs. Keyed by lowercased email; the value isn't
   // read, presence is all that matters.
   MEMBERS: KVNamespace;
-  // The portal's built files. GitHub Pages no longer has a copy.
+  // The portal's built files.
   ASSETS: Fetcher;
+  // The PM Toolkit's built files, in a Worker with no public address.
+  TOOLKIT: Fetcher;
 }
 
 const GATE_PATH_PREFIX = "/internal";
@@ -26,13 +28,14 @@ const NONCE_COOKIE = "celadon_oauth_nonce";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30d — matches the "same browser, no repeat sign-in" behavior.
 const NONCE_TTL_SECONDS = 600; // Just long enough to complete the Google redirect round trip.
 
-// The PM Toolkit (pm.ateneoceladon.com, a separate GitHub Pages site) sits
+// The PM Toolkit (pm.ateneoceladon.com, a separate Worker) sits
 // behind this same gate. Its sign-in runs through the main domain's
 // /internal/__auth/* endpoints, so Google only ever sees the one redirect URI
 // already registered, and the session cookie is scoped to the parent domain
 // so one sign-in covers both sites.
 const MAIN_ORIGIN = "https://ateneoceladon.com";
 const TOOLKIT_HOST = "pm.ateneoceladon.com";
+const WWW_HOST = "www.ateneoceladon.com";
 const COOKIE_DOMAIN = "ateneoceladon.com";
 
 function isAllowedDomain(email: string, env: Env): boolean {
@@ -186,6 +189,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.hostname === WWW_HOST) {
+      return Response.redirect(MAIN_ORIGIN + url.pathname + url.search, 301);
+    }
     if (url.hostname === TOOLKIT_HOST) return handleToolkit(request, url, env);
 
     if (url.pathname === CALLBACK_PATH) return handleCallback(request, url, env);
@@ -257,7 +263,11 @@ function gateResponse(request: Request, url: URL, startUrl: string, site: GateSi
 // index included, so nothing from the toolkit is served before sign-in.
 async function handleToolkit(request: Request, url: URL, env: Env): Promise<Response> {
   if (await sessionEmail(request, env)) {
-    return privateResponse(await fetch(request), "private, max-age=0, must-revalidate");
+    const hashed = url.pathname.startsWith("/_next/static/");
+    return privateResponse(
+      await env.TOOLKIT.fetch(request),
+      hashed ? "private, max-age=31536000, immutable" : "private, max-age=0, must-revalidate"
+    );
   }
 
   const back = new URL(url.toString());

@@ -8,10 +8,16 @@
   "assets": { "directory": "./portal", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
   "routes": [
     { "pattern": "ateneoceladon.com/internal*", "zone_name": "ateneoceladon.com" },
-    // The whole PM Toolkit is members-only. pm.ateneoceladon.com must be a
-    // *proxied* (orange-cloud) CNAME to koala3353.github.io for this to run.
-    { "pattern": "pm.ateneoceladon.com/*", "zone_name": "ateneoceladon.com" }
+    // The whole PM Toolkit is members-only.
+    { "pattern": "pm.ateneoceladon.com/*", "zone_name": "ateneoceladon.com" },
+    // Only redirects to the address without www.
+    { "pattern": "www.ateneoceladon.com/*", "zone_name": "ateneoceladon.com" }
+    // Each hostname needs a *proxied* (orange-cloud) DNS record, or Cloudflare
+    // never runs the Worker.
   ],
+  // The PM Toolkit's files (repo celadon-pm-toolkit). That Worker has no
+  // address of its own, so this binding is the only way to reach it.
+  "services": [{ "binding": "TOOLKIT", "service": "celadon-pm-toolkit" }],
   "vars": {
     // Not secret — client IDs are public by design (they end up in browser
     // redirect URLs). Replace with the real value from Google Cloud Console.
